@@ -61,7 +61,7 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       overscroll-behavior-y: none;
-      padding-bottom: 100px;
+      padding-bottom: 104px;
     }
     .bottom-nav-safe {
       padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -85,11 +85,11 @@
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
 
   <!-- =========================================================
-       MANDATORY GOOGLE SIGN-IN GATE (NO OFFLINE SKIP BUTTON)
+       MANDATORY GOOGLE SIGN-IN GATE
   ========================================================= -->
   <div id="authGateScreen" class="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-5 transition-colors duration-200">
     <div class="max-w-sm w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl text-center space-y-5 animate-view">
-      <!-- Custom App Logo: Squircle Blue-Indigo Calendar with Golden Rupee Coin & Green Checkmark -->
+      <!-- Custom Squircle Calendar + Golden Rupee Coin + Green Checkmark Logo -->
       <div class="w-24 h-24 mx-auto rounded-[24px] shadow-xl overflow-hidden flex items-center justify-center">
         <svg class="w-full h-full" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Job Attendance Tracker Logo">
           <defs>
@@ -120,19 +120,14 @@
             </filter>
           </defs>
 
-          <!-- Squircle Gradient Background -->
           <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#logoBgGrad)" />
 
-          <!-- Calendar Base Card -->
           <g filter="url(#logoDropShadow)">
             <rect x="122" y="130" width="268" height="256" rx="26" fill="#f8fafc" />
-            <!-- Calendar Top Blue Header -->
             <path d="M122 156 A26 26 0 0 1 148 130 L364 130 A26 26 0 0 1 390 156 L390 190 L122 190 Z" fill="url(#logoCalHeader)" />
-            <!-- Subtle Header Highlight -->
             <rect x="122" y="185" width="268" height="5" fill="#1e40af" opacity="0.2" />
           </g>
 
-          <!-- Calendar Binder Rings (8 rings across top) -->
           <g fill="#4f83f1" stroke="#1e3a8a" stroke-width="2">
             <rect x="150" y="112" width="10" height="32" rx="5" />
             <rect x="179" y="112" width="10" height="32" rx="5" />
@@ -144,27 +139,22 @@
             <rect x="353" y="112" width="10" height="32" rx="5" />
           </g>
 
-          <!-- Calendar Grid Squares (4 rows x 5 cols) -->
           <g fill="#dbeafe">
-            <!-- Row 1 -->
             <rect x="154" y="210" width="28" height="26" rx="5" />
             <rect x="198" y="210" width="28" height="26" rx="5" />
             <rect x="242" y="210" width="28" height="26" rx="5" />
             <rect x="286" y="210" width="28" height="26" rx="5" />
             <rect x="330" y="210" width="28" height="26" rx="5" />
-            <!-- Row 2 -->
             <rect x="154" y="250" width="28" height="26" rx="5" />
             <rect x="198" y="250" width="28" height="26" rx="5" />
             <rect x="242" y="250" width="28" height="26" rx="5" />
             <rect x="286" y="250" width="28" height="26" rx="5" />
             <rect x="330" y="250" width="28" height="26" rx="5" />
-            <!-- Row 3 -->
             <rect x="154" y="290" width="28" height="26" rx="5" />
             <rect x="198" y="290" width="28" height="26" rx="5" />
             <rect x="242" y="290" width="28" height="26" rx="5" />
             <rect x="286" y="290" width="28" height="26" rx="5" />
             <rect x="330" y="290" width="28" height="26" rx="5" />
-            <!-- Row 4 -->
             <rect x="154" y="330" width="28" height="26" rx="5" />
             <rect x="198" y="330" width="28" height="26" rx="5" />
             <rect x="242" y="330" width="28" height="26" rx="5" />
@@ -172,16 +162,13 @@
             <rect x="330" y="330" width="28" height="26" rx="5" />
           </g>
 
-          <!-- Golden Rupee Coin (Bottom Left) -->
           <g filter="url(#logoDropShadow)">
             <circle cx="176" cy="302" r="92" fill="url(#logoCoinOuter)" />
             <circle cx="176" cy="302" r="76" fill="url(#logoCoinInner)" stroke="#fef08a" stroke-width="3" />
-            <!-- Rupee Symbol ₹ -->
             <path d="M144 264 H208 M144 285 H208 M160 264 C184 264 192 276 192 288 C192 303 180 312 154 312 L195 352" fill="none" stroke="#92400e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M144 262 H208 M144 283 H208 M160 262 C184 262 192 274 192 286 C192 301 180 310 154 310 L195 350" fill="none" stroke="#fef9c3" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" />
           </g>
 
-          <!-- Vibrant Green Checkmark (Bottom Right) -->
           <g filter="url(#logoDropShadow)">
             <path d="M254 280 L298 324 L398 222" fill="none" stroke="#14532d" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M254 280 L298 324 L398 222" fill="none" stroke="url(#logoCheckGrad)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
@@ -214,7 +201,6 @@
           <span>Continue with Google</span>
         </button>
 
-        <!-- Error Box -->
         <div id="authErrorBox" class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 p-3 text-left text-[11px] text-rose-700 dark:text-rose-300 leading-relaxed"></div>
       </div>
 
@@ -225,11 +211,10 @@
   </div>
 
   <!-- =========================================================
-       COMPACT PROFILE & SYNC HEADER (NO EXTRA TITLE BAR)
+       COMPACT PROFILE & SYNC HEADER
   ========================================================= -->
   <header class="shrink-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors duration-200">
     <div class="max-w-lg mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2.5">
-      <!-- Profile Avatar -->
       <button type="button" id="headerProfileBtn" title="Settings & Profile" class="relative w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-950 border-2 border-indigo-500/40 overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition">
         <img id="headerDpImg" src="" alt="DP" class="w-full h-full object-cover hidden" />
         <span id="headerDpInitials" class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
@@ -237,22 +222,20 @@
         </span>
       </button>
 
-      <!-- Company & Employee Info -->
       <div class="flex-1 min-w-0 cursor-pointer" id="headerTitleArea">
         <div class="flex items-center gap-1.5">
           <h1 id="headerCompanyName" class="text-sm font-extrabold text-slate-900 dark:text-white truncate leading-tight">
-            Job Attendance
+            Modi Natural Limited
           </h1>
           <span id="headerSyncPill" class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0">
             Synced ✓
           </span>
         </div>
         <p id="headerWorkerName" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
-          Tap Settings to customize profile & salary
+          Judhistir Patra • Helper
         </p>
       </div>
 
-      <!-- Day/Night Theme Toggle -->
       <button type="button" id="themeToggleBtn" title="Toggle Theme" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 flex items-center justify-center shrink-0 active:scale-95 transition">
         <span id="themeIconWrap" class="flex items-center justify-center">
           <i data-lucide="sun" class="w-4 h-4"></i>
@@ -294,23 +277,23 @@
           </button>
         </div>
 
-        <!-- Quick Summary Strip -->
+        <!-- Quick Summary Strip (Includes Total OT Hours) -->
         <div class="grid grid-cols-5 gap-1.5">
           <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2 text-center">
             <p class="text-[10px] font-bold text-slate-400">Present</p>
             <p id="stripPresent" class="text-sm font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">0</p>
           </div>
           <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2 text-center">
-            <p class="text-[10px] font-bold text-slate-400">Half Day</p>
-            <p id="stripHalfDay" class="text-sm font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">0</p>
-          </div>
-          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2 text-center">
-            <p class="text-[10px] font-bold text-slate-400">Absent</p>
-            <p id="stripAbsent" class="text-sm font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0</p>
+            <p class="text-[10px] font-bold text-slate-400">Half / Abs</p>
+            <p id="stripHalfAbs" class="text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0 / 0</p>
           </div>
           <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2 text-center">
             <p class="text-[10px] font-bold text-slate-400">Sun Duty</p>
             <p id="stripSundayDuty" class="text-sm font-extrabold text-purple-600 dark:text-purple-400 mt-0.5">0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2 text-center">
+            <p class="text-[10px] font-bold text-slate-400">OT Hrs</p>
+            <p id="stripOtHours" class="text-sm font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">0h</p>
           </div>
           <div class="bg-indigo-600 text-white rounded-xl p-2 text-center shadow-xs">
             <p class="text-[10px] font-bold text-indigo-100">Est. Pay</p>
@@ -342,157 +325,272 @@
           </div>
         </div>
 
-        <!-- Quick Mark Today Bar -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Quick Action</p>
-            <p id="quickTodayLabel" class="text-xs font-extrabold text-slate-900 dark:text-white truncate mt-0.5">Today</p>
+        <!-- Quick Action Bar with Direct + OT Button -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Quick Action (Selected Date)</p>
+              <p id="quickActionDateLabel" class="text-xs font-extrabold text-slate-900 dark:text-white truncate mt-0.5">7 Dec 2026 (Mon)</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btnQuickPresent" class="px-2.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-extrabold shadow-xs transition">
+                ✓ Present
+              </button>
+              <button type="button" id="btnQuickAbsent" class="px-2.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-extrabold shadow-xs transition">
+                ✕ Absent
+              </button>
+              <button type="button" id="btnQuickOtToggle" class="px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-extrabold shadow-xs flex items-center gap-1 transition">
+                <span>⏱ + OT</span>
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btnQuickPresentToday" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-extrabold shadow-xs transition">
-              ✓ Present
-            </button>
-            <button type="button" id="btnQuickAbsentToday" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-extrabold shadow-xs transition">
-              ✕ Absent
-            </button>
+
+          <!-- Instant 1-Tap OT Picker Drawer (Opens when + OT is tapped) -->
+          <div id="quickOtDrawer" class="hidden pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2 animate-view">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-amber-600 dark:text-amber-400">Add Overtime Hours for Selected Date:</span>
+              <button type="button" id="btnCloseQuickOt" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">Close ✕</button>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-quick-ot="1" class="quick-ot-chip py-2 rounded-xl bg-amber-50 dark:bg-amber-950/70 hover:bg-amber-100 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-extrabold text-xs active:scale-95 transition">+1h</button>
+              <button type="button" data-quick-ot="2" class="quick-ot-chip py-2 rounded-xl bg-amber-50 dark:bg-amber-950/70 hover:bg-amber-100 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-extrabold text-xs active:scale-95 transition">+2h</button>
+              <button type="button" data-quick-ot="3" class="quick-ot-chip py-2 rounded-xl bg-amber-50 dark:bg-amber-950/70 hover:bg-amber-100 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-extrabold text-xs active:scale-95 transition">+3h</button>
+              <button type="button" data-quick-ot="4" class="quick-ot-chip py-2 rounded-xl bg-amber-50 dark:bg-amber-950/70 hover:bg-amber-100 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-extrabold text-xs active:scale-95 transition">+4h</button>
+              <button type="button" id="btnQuickOtCustom" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-extrabold text-xs active:scale-95 transition">Custom</button>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- =======================================================
-           TAB 2: ANALYSIS & SALARY BREAKDOWN
+           TAB 2: ANALYSIS (MONTHLY & YEARLY TOGGLE)
       ======================================================= -->
       <section id="tabAnalysis" class="hidden animate-view space-y-3">
-        <!-- Month Switcher -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs px-3.5 py-2.5 flex items-center justify-between">
-          <button type="button" id="anaPrevMonthBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        <!-- Monthly | Yearly Top Switcher Pill -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-1.5 grid grid-cols-2 gap-1.5 shadow-xs">
+          <button type="button" id="btnModeMonthly" class="py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow-xs transition">
+            Monthly Analysis
           </button>
-          <div class="text-center">
-            <h2 id="anaMonthLabel" class="text-sm font-extrabold text-slate-900 dark:text-white">December 2026</h2>
-            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Itemized Payroll & Attendance Analysis</p>
-          </div>
-          <button type="button" id="anaNextMonthBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          <button type="button" id="btnModeYearly" class="py-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold text-xs transition">
+            Yearly Summary
           </button>
         </div>
 
-        <!-- Net Payable Salary Hero Card -->
-        <div class="rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 text-white p-4 shadow-md">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Total Net Payable Salary</p>
-              <p id="anaNetSalary" class="text-3xl font-extrabold tracking-tight mt-1">₹0</p>
+        <!-- MONTHLY ANALYSIS SUB-VIEW -->
+        <div id="monthlyAnalysisSubView" class="space-y-3">
+          <!-- Month Switcher -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs px-3.5 py-2.5 flex items-center justify-between">
+            <button type="button" id="anaPrevMonthBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div class="text-center">
+              <h2 id="anaMonthLabel" class="text-sm font-extrabold text-slate-900 dark:text-white">December 2026</h2>
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Itemized Payroll & Attendance Analysis</p>
             </div>
-            <div class="bg-white/15 backdrop-blur-xs border border-white/20 rounded-xl px-3 py-2 text-right">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-100">Per-Day Rate</p>
-              <p id="anaPerDayRate" class="text-sm font-extrabold mt-0.5">₹0 / day</p>
-            </div>
+            <button type="button" id="anaNextMonthBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
           </div>
 
-          <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs font-semibold text-indigo-100">
-            <span id="anaBaseSalarySub">Base Fixed: ₹0 (÷ 26 days)</span>
-            <span id="anaTotalOtSub">OT: 0h</span>
-          </div>
-        </div>
-
-        <!-- Visual Attendance Distribution Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Attendance Distribution</h3>
-            <span id="anaMarkedCountLabel" class="text-xs font-bold text-slate-600 dark:text-slate-300">0 days logged</span>
-          </div>
-
-          <!-- Stacked Progress Bar -->
-          <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
-            <div id="barPresent" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
-            <div id="barHalfDay" class="bg-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
-            <div id="barSundayDuty" class="bg-purple-600 h-full transition-all duration-300" style="width: 0%"></div>
-            <div id="barHoliday" class="bg-slate-400 dark:bg-slate-600 h-full transition-all duration-300" style="width: 0%"></div>
-            <div id="barAbsent" class="bg-rose-600 h-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-
-          <div class="grid grid-cols-5 gap-1 pt-1 text-center text-[10px] font-bold">
-            <div class="rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 py-1.5">
-              <div>Present</div>
-              <div id="distPresent" class="text-xs font-extrabold mt-0.5">0</div>
-            </div>
-            <div class="rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 py-1.5">
-              <div>Half</div>
-              <div id="distHalfDay" class="text-xs font-extrabold mt-0.5">0</div>
-            </div>
-            <div class="rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 py-1.5">
-              <div>Absent</div>
-              <div id="distAbsent" class="text-xs font-extrabold mt-0.5">0</div>
-            </div>
-            <div class="rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 py-1.5">
-              <div>Sun Duty</div>
-              <div id="distSundayDuty" class="text-xs font-extrabold mt-0.5">0</div>
-            </div>
-            <div class="rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-1.5">
-              <div>Off/Hol</div>
-              <div id="distHoliday" class="text-xs font-extrabold mt-0.5">0</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Itemized Salary Breakdown Card -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-2.5">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Itemized Salary Breakdown</h3>
-
-          <div class="flex items-center justify-between text-sm">
-            <span class="font-semibold text-slate-600 dark:text-slate-300">Base Fixed Monthly Salary</span>
-            <span id="bdBaseSalary" class="font-extrabold text-slate-900 dark:text-white">₹0</span>
-          </div>
-
-          <div class="flex items-center justify-between text-sm">
-            <span id="bdSundayDutyLabel" class="font-semibold text-slate-600 dark:text-slate-300">(+) Sunday / Off-Day Duty (0 × ₹0)</span>
-            <span id="bdSundayDutyPay" class="font-extrabold text-purple-600 dark:text-purple-400">+₹0</span>
-          </div>
-
-          <div class="flex items-center justify-between text-sm">
-            <span id="bdOtLabel" class="font-semibold text-slate-600 dark:text-slate-300">(+) Overtime Earnings (0h × ₹0/h)</span>
-            <span id="bdOtPay" class="font-extrabold text-emerald-600 dark:text-emerald-400">+₹0</span>
-          </div>
-
-          <div class="flex items-start justify-between text-sm pt-1.5 border-t border-slate-100 dark:border-slate-800">
-            <div class="pr-2">
-              <div class="flex items-center gap-1.5">
-                <span class="font-semibold text-slate-700 dark:text-slate-200">(+) Attendance Bonus</span>
-                <span id="bdBonusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Locked</span>
+          <!-- Net Payable Salary Hero Card -->
+          <div class="rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 text-white p-4 shadow-md">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Total Net Payable Salary</p>
+                <p id="anaNetSalary" class="text-3xl font-extrabold tracking-tight mt-1">₹0</p>
               </div>
-              <p id="bdBonusReason" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Mark attendance to unlock</p>
+              <div class="bg-white/15 backdrop-blur-xs border border-white/20 rounded-xl px-3 py-2 text-right">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-100">Per-Day Rate</p>
+                <p id="anaPerDayRate" class="text-sm font-extrabold mt-0.5">₹558 / day</p>
+              </div>
             </div>
-            <span id="bdBonusPay" class="font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">+₹0</span>
+
+            <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs font-semibold text-indigo-100">
+              <span id="anaBaseSalarySub">Fixed: ₹14,500 (÷ 26)</span>
+              <span id="anaTotalOtSub">OT: 0h</span>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between text-sm pt-1.5 border-t border-slate-100 dark:border-slate-800">
-            <span id="bdAbsentLabel" class="font-semibold text-slate-600 dark:text-slate-300">(-) Absent & Half-Day (0d × ₹0)</span>
-            <span id="bdAbsentPay" class="font-extrabold text-rose-600 dark:text-rose-400">-₹0</span>
+          <!-- Visual Attendance Distribution Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Attendance Distribution</h3>
+              <span id="anaMarkedCountLabel" class="text-xs font-bold text-slate-600 dark:text-slate-300">0 days logged</span>
+            </div>
+
+            <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+              <div id="barPresent" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+              <div id="barHalfDay" class="bg-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
+              <div id="barSundayDuty" class="bg-purple-600 h-full transition-all duration-300" style="width: 0%"></div>
+              <div id="barHoliday" class="bg-slate-400 dark:bg-slate-600 h-full transition-all duration-300" style="width: 0%"></div>
+              <div id="barAbsent" class="bg-rose-600 h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div class="grid grid-cols-5 gap-1 pt-1 text-center text-[10px] font-bold">
+              <div class="rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 py-1.5">
+                <div>Present</div>
+                <div id="distPresent" class="text-xs font-extrabold mt-0.5">0</div>
+              </div>
+              <div class="rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 py-1.5">
+                <div>Half</div>
+                <div id="distHalfDay" class="text-xs font-extrabold mt-0.5">0</div>
+              </div>
+              <div class="rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 py-1.5">
+                <div>Absent</div>
+                <div id="distAbsent" class="text-xs font-extrabold mt-0.5">0</div>
+              </div>
+              <div class="rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 py-1.5">
+                <div>Sun Duty</div>
+                <div id="distSundayDuty" class="text-xs font-extrabold mt-0.5">0</div>
+              </div>
+              <div class="rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-1.5">
+                <div>Off/Hol</div>
+                <div id="distHoliday" class="text-xs font-extrabold mt-0.5">0</div>
+              </div>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between text-sm">
-            <span class="font-semibold text-slate-600 dark:text-slate-300">(-) Advance Taken</span>
-            <span id="bdAdvancePay" class="font-extrabold text-rose-600 dark:text-rose-400">-₹0</span>
+          <!-- Itemized Salary Breakdown Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Itemized Salary Breakdown</h3>
+
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-semibold text-slate-600 dark:text-slate-300">Base Fixed Monthly Salary</span>
+              <span id="bdBaseSalary" class="font-extrabold text-slate-900 dark:text-white">₹0</span>
+            </div>
+
+            <div class="flex items-center justify-between text-sm">
+              <span id="bdSundayDutyLabel" class="font-semibold text-slate-600 dark:text-slate-300">(+) Sunday / Off-Day Duty (0 × ₹0)</span>
+              <span id="bdSundayDutyPay" class="font-extrabold text-purple-600 dark:text-purple-400">+₹0</span>
+            </div>
+
+            <div class="flex items-center justify-between text-sm">
+              <span id="bdOtLabel" class="font-semibold text-slate-600 dark:text-slate-300">(+) Overtime Earnings (0h × ₹0/h)</span>
+              <span id="bdOtPay" class="font-extrabold text-emerald-600 dark:text-emerald-400">+₹0</span>
+            </div>
+
+            <div class="flex items-start justify-between text-sm pt-1.5 border-t border-slate-100 dark:border-slate-800">
+              <div class="pr-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold text-slate-700 dark:text-slate-200">(+) Attendance Bonus</span>
+                  <span id="bdBonusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Locked</span>
+                </div>
+                <p id="bdBonusReason" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Requires at least 1 Present day</p>
+              </div>
+              <span id="bdBonusPay" class="font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">+₹0</span>
+            </div>
+
+            <div class="flex items-center justify-between text-sm pt-1.5 border-t border-slate-100 dark:border-slate-800">
+              <span id="bdAbsentLabel" class="font-semibold text-slate-600 dark:text-slate-300">(-) Absent & Half-Day (0d × ₹0)</span>
+              <span id="bdAbsentPay" class="font-extrabold text-rose-600 dark:text-rose-400">-₹0</span>
+            </div>
+
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-semibold text-slate-600 dark:text-slate-300">(-) Advance Taken</span>
+              <span id="bdAdvancePay" class="font-extrabold text-rose-600 dark:text-rose-400">-₹0</span>
+            </div>
+
+            <div class="flex items-center justify-between text-base pt-2.5 border-t-2 border-slate-200 dark:border-slate-700">
+              <span class="font-extrabold text-slate-900 dark:text-white">(=) Net Payable Salary</span>
+              <span id="bdTotalNet" class="font-extrabold text-indigo-600 dark:text-indigo-400">₹0</span>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between text-base pt-2.5 border-t-2 border-slate-200 dark:border-slate-700">
-            <span class="font-extrabold text-slate-900 dark:text-white">(=) Net Payable Salary</span>
-            <span id="bdTotalNet" class="font-extrabold text-indigo-600 dark:text-indigo-400">₹0</span>
+          <!-- Export Actions -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btnWhatsappReport" class="py-3.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-1.5 transition">
+              <span>📲</span>
+              <span>WhatsApp Slip</span>
+            </button>
+
+            <button type="button" id="btnDownloadCsv" class="py-3.5 px-3 rounded-2xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-1.5 transition">
+              <span>📥</span>
+              <span>Excel (CSV)</span>
+            </button>
           </div>
         </div>
 
-        <!-- Export Actions -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="btnWhatsappReport" class="py-3.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-1.5 transition">
-            <span>📲</span>
-            <span>WhatsApp Slip</span>
-          </button>
+        <!-- YEARLY ANALYSIS SUB-VIEW (12-MONTH FULL REPORT) -->
+        <div id="yearlyAnalysisSubView" class="hidden space-y-3 animate-view">
+          <!-- Year Switcher -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs px-3.5 py-2.5 flex items-center justify-between">
+            <button type="button" id="yrPrevBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div class="text-center">
+              <h2 id="yrTitleLabel" class="text-base font-extrabold text-slate-900 dark:text-white">Year 2026</h2>
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">12-Month Annual Earnings & Duty Report</p>
+            </div>
+            <button type="button" id="yrNextBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
 
-          <button type="button" id="btnDownloadCsv" class="py-3.5 px-3 rounded-2xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-1.5 transition">
-            <span>📥</span>
-            <span>Excel (CSV)</span>
-          </button>
+          <!-- Yearly Hero Summary Card -->
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-indigo-700 text-white p-4 shadow-md space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Total Yearly Net Earnings</p>
+                <p id="yrTotalEarnings" class="text-3xl font-extrabold tracking-tight mt-1">₹0</p>
+              </div>
+              <div class="bg-white/15 backdrop-blur-xs border border-white/20 rounded-xl px-3 py-2 text-right">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">Total OT Pay</p>
+                <p id="yrTotalOtPay" class="text-sm font-extrabold mt-0.5">₹0</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/15 text-center">
+              <div>
+                <p class="text-[10px] font-bold text-emerald-100">Present Days</p>
+                <p id="yrHeroPresent" class="text-sm font-extrabold mt-0.5">0d</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold text-emerald-100">Total OT Hours</p>
+                <p id="yrHeroOtHrs" class="text-sm font-extrabold mt-0.5">0h</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold text-emerald-100">Total Bonus</p>
+                <p id="yrHeroBonus" class="text-sm font-extrabold mt-0.5">₹0</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6-Card Yearly Attendance Counters -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 text-center">
+              <p class="text-[10px] font-bold text-slate-400">Present</p>
+              <p id="yrStatPresent" class="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 text-center">
+              <p class="text-[10px] font-bold text-slate-400">Half Day</p>
+              <p id="yrStatHalf" class="text-base font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 text-center">
+              <p class="text-[10px] font-bold text-slate-400">Absent</p>
+              <p id="yrStatAbsent" class="text-base font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 text-center">
+              <p class="text-[10px] font-bold text-slate-400">Sunday Duty</p>
+              <p id="yrStatSundayDuty" class="text-base font-extrabold text-purple-600 dark:text-purple-400 mt-0.5">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 text-center">
+              <p class="text-[10px] font-bold text-slate-400">Total OT Hrs</p>
+              <p id="yrStatOtHrs" class="text-base font-extrabold text-amber-500 mt-0.5">0h</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 text-center">
+              <p class="text-[10px] font-bold text-slate-400">Total Advance</p>
+              <p id="yrStatAdvance" class="text-base font-extrabold text-rose-500 mt-0.5">₹0</p>
+            </div>
+          </div>
+
+          <!-- Month-by-Month Jan-Dec Breakdown List -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Month-by-Month Breakdown (Jan–Dec)</h3>
+              <span class="text-[10px] font-semibold text-indigo-500">Tap month to view</span>
+            </div>
+            <div id="yearlyMonthsList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          </div>
         </div>
       </section>
 
@@ -533,35 +631,33 @@
 
         <!-- Settings Form -->
         <form id="settingsForm" class="space-y-3">
-          <!-- Company & Employee Profile -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Company & Employee Profile</h3>
 
             <div>
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Company Name</label>
-              <input type="text" id="inpCompanyName" placeholder="e.g. Tata Steel / ABC Pvt Ltd" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
+              <input type="text" id="inpCompanyName" placeholder="Modi Natural Limited" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Employee Name</label>
-                <input type="text" id="inpEmployeeName" placeholder="Your Full Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
+                <input type="text" id="inpEmployeeName" placeholder="Judhistir Patra" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Designation / Role</label>
-                <input type="text" id="inpDesignation" placeholder="e.g. Operator / Supervisor" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
+                <input type="text" id="inpDesignation" placeholder="Helper" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
               </div>
             </div>
           </div>
 
-          <!-- Salary & Bonus Rules -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Salary & Bonus Rules</h3>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Monthly Fixed Salary (₹)</label>
-                <input type="number" id="inpMonthlySalary" min="0" step="1" placeholder="15000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-bold" />
+                <input type="number" id="inpMonthlySalary" min="0" step="1" placeholder="14500" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-bold" />
               </div>
 
               <div>
@@ -571,8 +667,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Custom Hourly OT Rate (₹) <span class="text-slate-400 font-normal">(0 = Auto Salary ÷ 26 ÷ Hrs)</span></label>
-              <input type="number" id="inpCustomOtRate" min="0" step="0.5" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-bold" />
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Hourly OT Rate (₹) <span class="text-slate-400 font-normal">(0 = Auto Salary ÷ 26 ÷ Hrs)</span></label>
+              <input type="number" id="inpCustomOtRate" min="0" step="0.5" placeholder="70" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-bold" />
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
@@ -620,10 +716,10 @@
   </div>
 
   <!-- =========================================================
-       BOTTOM NAVIGATION BAR (3 TABS: Attendance, Analysis, Settings)
+       BOTTOM NAVIGATION BAR (4 TABS: Attendance, Analysis, Yearly, Settings)
   ========================================================= -->
   <nav class="shrink-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg bottom-nav-safe transition-colors duration-200">
-    <div class="max-w-lg mx-auto grid grid-cols-3">
+    <div class="max-w-lg mx-auto grid grid-cols-4">
       <button type="button" data-tab="attendance" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-indigo-600 dark:text-indigo-400 font-extrabold transition">
         <i data-lucide="calendar-days" class="w-5 h-5"></i>
         <span class="text-[11px]">Attendance</span>
@@ -632,6 +728,11 @@
       <button type="button" data-tab="analysis" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 font-bold transition">
         <i data-lucide="indian-rupee" class="w-5 h-5"></i>
         <span class="text-[11px]">Analysis</span>
+      </button>
+
+      <button type="button" data-tab="yearly" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 font-bold transition">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[11px]">Yearly</span>
       </button>
 
       <button type="button" data-tab="settings" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 font-bold transition">
@@ -646,10 +747,9 @@
   ========================================================= -->
   <div id="dayModal" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs hidden items-end sm:items-center justify-center">
     <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4 animate-view max-h-[90dvh] overflow-y-auto">
-      <!-- Modal Header -->
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-500">Mark Attendance</p>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-500">Mark Attendance & OT</p>
           <h3 id="modalDateTitle" class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">7 December 2026 (Mon)</h3>
         </div>
         <button type="button" id="closeDayModalBtn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
@@ -701,15 +801,20 @@
         </div>
       </div>
 
-      <!-- OT Hours & Advance Inputs -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Overtime (Hours)</label>
-          <input type="number" id="modalOtInput" min="0" max="24" step="0.5" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold focus:outline-none focus:border-indigo-500" />
+      <!-- Quick OT Chips + Input -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Overtime (Hours)</label>
+          <div class="flex items-center gap-1">
+            <button type="button" data-modal-ot="0" class="modal-ot-chip px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-extrabold text-slate-600 dark:text-slate-300">0h</button>
+            <button type="button" data-modal-ot="1" class="modal-ot-chip px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-[10px] font-extrabold text-amber-700 dark:text-amber-300">+1h</button>
+            <button type="button" data-modal-ot="2" class="modal-ot-chip px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-[10px] font-extrabold text-amber-700 dark:text-amber-300">+2h</button>
+            <button type="button" data-modal-ot="4" class="modal-ot-chip px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-[10px] font-extrabold text-amber-700 dark:text-amber-300">+4h</button>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Advance Taken (₹)</label>
-          <input type="number" id="modalAdvanceInput" min="0" step="1" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold focus:outline-none focus:border-indigo-500" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="number" id="modalOtInput" min="0" max="24" step="0.5" placeholder="OT Hours (e.g. 2)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold focus:outline-none focus:border-indigo-500" />
+          <input type="number" id="modalAdvanceInput" min="0" step="1" placeholder="Advance Taken (₹)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold focus:outline-none focus:border-indigo-500" />
         </div>
       </div>
 
@@ -762,7 +867,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =========================================================
-    // EMBEDDED FIREBASE CONFIGURATION (READY OUT OF THE BOX)
+    // EMBEDDED FIREBASE CONFIGURATION (DO NOT MODIFY)
     // =========================================================
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCtpPAzWHyNpxnStzo9IeYaE9c4NAQ28E8",
@@ -800,12 +905,12 @@
 
     function getDefaultSettings() {
       return {
-        companyName: '',
-        employeeName: '',
-        designation: '',
-        monthlySalary: 15000,
+        companyName: 'Modi Natural Limited',
+        employeeName: 'Judhistir Patra',
+        designation: 'Helper',
+        monthlySalary: 14500,
         standardHours: 8,
-        customOtRate: 0,
+        customOtRate: 70,
         bonusAmount: 1000,
         maxLeavesForBonus: 0,
         theme: 'dark'
@@ -818,6 +923,7 @@
       syncStatus: 'offline',
       lastUpdatedAt: 0,
       activeTab: 'attendance',
+      analysisMode: 'monthly',
       viewYear: nowDate.getFullYear(),
       viewMonth: nowDate.getMonth(),
       selectedDateKey: formatDateKey(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()),
@@ -954,14 +1060,17 @@
       const runPush = async () => {
         try {
           updateSyncIndicators('syncing');
-          const ref = doc(fbDb, 'users', state.user.uid, 'appData', 'main');
-          await setDoc(ref, {
+          const ref = doc(fbDb, 'users', state.user.uid, 'appData', 'state');
+          const legacyRef = doc(fbDb, 'users', state.user.uid, 'appData', 'main');
+          const payload = {
             records: state.records,
             settings: state.settings,
             lastUpdatedAt: state.lastUpdatedAt,
             email: state.user.email || '',
             displayName: state.user.displayName || ''
-          }, { merge: true });
+          };
+          await setDoc(ref, payload, { merge: true });
+          setDoc(legacyRef, payload, { merge: true }).catch(() => {});
           updateSyncIndicators('synced');
         } catch (err) {
           console.error('Firestore push error:', err);
@@ -974,7 +1083,7 @@
         await runPush();
       } else {
         clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(runPush, 500);
+        syncTimeout = setTimeout(runPush, 450);
       }
     }
 
@@ -991,8 +1100,13 @@
 
       try {
         updateSyncIndicators('syncing');
-        const ref = doc(fbDb, 'users', state.user.uid, 'appData', 'main');
-        const snap = await getDoc(ref);
+        const stateRef = doc(fbDb, 'users', state.user.uid, 'appData', 'state');
+        const mainRef = doc(fbDb, 'users', state.user.uid, 'appData', 'main');
+
+        let snap = await getDoc(stateRef);
+        if (!snap.exists()) {
+          snap = await getDoc(mainRef);
+        }
 
         if (snap.exists()) {
           const data = snap.data();
@@ -1034,7 +1148,7 @@
     }
 
     // =========================================================
-    // EXACT PAYROLL & ATTENDANCE CALCULATION ENGINE
+    // EXACT PAYROLL & ATTENDANCE CALCULATION ENGINE (MONTHLY & YEARLY)
     // =========================================================
     function getEffectiveDay(y, m, d) {
       const key = formatDateKey(y, m, d);
@@ -1142,7 +1256,49 @@
         bonusEarned,
         bonusUnlocked,
         bonusStatusReason,
+        hasLoggedWork,
         netPayable
+      };
+    }
+
+    function calculateYearlySummary(y) {
+      let totalNetEarnings = 0;
+      let totalPresent = 0;
+      let totalHalf = 0;
+      let totalAbsent = 0;
+      let totalSundayDuty = 0;
+      let totalOtHours = 0;
+      let totalOtEarnings = 0;
+      let totalBonusEarned = 0;
+      let totalAdvance = 0;
+      const months = [];
+
+      for (let m = 0; m < 12; m++) {
+        const pay = calculateMonthPayroll(y, m);
+        totalNetEarnings += pay.netPayable;
+        totalPresent += pay.presentDays;
+        totalHalf += pay.halfDays;
+        totalAbsent += pay.absentDays;
+        totalSundayDuty += pay.sundayDutyDays;
+        totalOtHours += pay.totalOtHours;
+        totalOtEarnings += pay.otEarnings;
+        totalBonusEarned += pay.bonusEarned;
+        totalAdvance += pay.totalAdvance;
+        months.push({ monthIndex: m, ...pay });
+      }
+
+      return {
+        year: y,
+        totalNetEarnings,
+        totalPresent,
+        totalHalf,
+        totalAbsent,
+        totalSundayDuty,
+        totalOtHours,
+        totalOtEarnings,
+        totalBonusEarned,
+        totalAdvance,
+        months
       };
     }
 
@@ -1154,10 +1310,10 @@
       const eName = (state.settings.employeeName || '').trim();
       const role = (state.settings.designation || '').trim();
 
-      document.getElementById('headerCompanyName').textContent = cName || 'Job Attendance Tracker';
+      document.getElementById('headerCompanyName').textContent = cName || 'Modi Natural Limited';
       document.getElementById('headerWorkerName').textContent = eName
         ? `${eName}${role ? ' • ' + role : ''}`
-        : 'Tap Settings to set profile & fixed salary';
+        : 'Judhistir Patra • Helper';
 
       const user = state.user;
       const hImg = document.getElementById('headerDpImg');
@@ -1198,10 +1354,17 @@
 
       document.getElementById('calMonthYearLabel').textContent = `${MONTHS_FULL[m]} ${y}`;
       document.getElementById('stripPresent').textContent = pay.presentDays;
-      document.getElementById('stripHalfDay').textContent = pay.halfDays;
-      document.getElementById('stripAbsent').textContent = pay.absentDays;
+      document.getElementById('stripHalfAbs').textContent = `${pay.halfDays} / ${pay.absentDays}`;
       document.getElementById('stripSundayDuty').textContent = pay.sundayDutyDays;
+      document.getElementById('stripOtHours').textContent = `${pay.totalOtHours}h`;
       document.getElementById('stripEstSalary').textContent = formatINR(pay.netPayable);
+
+      // Selected date label on Quick Action bar
+      const sel = parseDateKey(state.selectedDateKey);
+      const selDateObj = new Date(sel.y, sel.m, sel.d);
+      const selInfo = getEffectiveDay(sel.y, sel.m, sel.d);
+      document.getElementById('quickActionDateLabel').textContent =
+        `${sel.d} ${MONTHS_SHORT[sel.m]} ${sel.y} (${DAYS_SHORT[selDateObj.getDay()]})${selInfo.ot > 0 ? ` • OT: ${selInfo.ot}h` : ''}`;
 
       const grid = document.getElementById('calendarDaysGrid');
       grid.innerHTML = '';
@@ -1209,9 +1372,6 @@
       const firstWeekday = new Date(y, m, 1).getDay();
       const todayObj = new Date();
       const todayKey = formatDateKey(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate());
-
-      document.getElementById('quickTodayLabel').textContent =
-        `${todayObj.getDate()} ${MONTHS_SHORT[todayObj.getMonth()]} ${todayObj.getFullYear()} (${DAYS_SHORT[todayObj.getDay()]})`;
 
       for (let i = 0; i < firstWeekday; i++) {
         const spacer = document.createElement('div');
@@ -1223,6 +1383,7 @@
         const key = formatDateKey(y, m, d);
         const info = getEffectiveDay(y, m, d);
         const isToday = key === todayKey;
+        const isSelected = key === state.selectedDateKey;
 
         let cardCls = 'bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 border-slate-200/70 dark:border-slate-700/70';
         let badgeHtml = '';
@@ -1241,17 +1402,21 @@
           badgeHtml = `<span class="text-[9px] font-extrabold text-purple-100 leading-none mt-0.5">${info.ot > 0 ? `SD+${info.ot}h` : 'SD+'}</span>`;
         } else if (info.status === 'WO') {
           cardCls = 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300/70 dark:border-slate-700';
-          badgeHtml = `<span class="text-[8px] font-extrabold uppercase text-slate-500 dark:text-slate-400 leading-none mt-0.5">OFF</span>`;
+          badgeHtml = `<span class="text-[8px] font-extrabold uppercase text-slate-500 dark:text-slate-400 leading-none mt-0.5">${info.ot > 0 ? `+${info.ot}h` : 'OFF'}</span>`;
+        } else if (info.ot > 0) {
+          badgeHtml = `<span class="text-[9px] font-extrabold text-amber-500 leading-none mt-0.5">+${info.ot}h</span>`;
         }
 
-        const todayRing = isToday ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900' : '';
+        const ringCls = isSelected
+          ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900'
+          : (isToday ? 'ring-1 ring-indigo-400/70' : '');
         const advDot = info.advance > 0
           ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-rose-300"></span>'
           : '';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `cal-cell rounded-xl border flex flex-col items-center justify-center p-0.5 relative ${cardCls} ${todayRing}`;
+        btn.className = `cal-cell rounded-xl border flex flex-col items-center justify-center p-0.5 relative ${cardCls} ${ringCls}`;
         btn.innerHTML = `${advDot}<span class="text-xs sm:text-sm font-extrabold leading-none">${d}</span>${badgeHtml}`;
 
         btn.addEventListener('click', () => openDayModal(key));
@@ -1262,15 +1427,29 @@
     function renderAnalysisTab() {
       const y = state.viewYear;
       const m = state.viewMonth;
-      const pay = calculateMonthPayroll(y, m);
+      const isYearly = state.analysisMode === 'yearly';
 
+      // Toggle Monthly vs Yearly sub-view buttons
+      const btnM = document.getElementById('btnModeMonthly');
+      const btnY = document.getElementById('btnModeYearly');
+      btnM.className = !isYearly
+        ? 'py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow-xs transition'
+        : 'py-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold text-xs transition';
+      btnY.className = isYearly
+        ? 'py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow-xs transition'
+        : 'py-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-extrabold text-xs transition';
+
+      document.getElementById('monthlyAnalysisSubView').classList.toggle('hidden', isYearly);
+      document.getElementById('yearlyAnalysisSubView').classList.toggle('hidden', !isYearly);
+
+      // 1) Render Monthly Sub-view
+      const pay = calculateMonthPayroll(y, m);
       document.getElementById('anaMonthLabel').textContent = `${MONTHS_FULL[m]} ${y}`;
       document.getElementById('anaNetSalary').textContent = formatINR(pay.netPayable);
       document.getElementById('anaPerDayRate').textContent = `${formatINR(pay.perDayRate)} / day`;
       document.getElementById('anaBaseSalarySub').textContent = `Fixed: ${formatINR(pay.monthlySalary)} (÷ 26)`;
       document.getElementById('anaTotalOtSub').textContent = `OT: ${pay.totalOtHours}h`;
 
-      // Distribution stats
       const totalLogged = pay.presentDays + pay.halfDays + pay.absentDays + pay.sundayDutyDays + pay.holidayOffDays;
       document.getElementById('anaMarkedCountLabel').textContent = `${totalLogged} / ${pay.daysInMonth} days`;
 
@@ -1287,7 +1466,6 @@
       document.getElementById('distSundayDuty').textContent = pay.sundayDutyDays;
       document.getElementById('distHoliday').textContent = pay.holidayOffDays;
 
-      // Itemized Breakdown
       document.getElementById('bdBaseSalary').textContent = formatINR(pay.baseSalary);
       document.getElementById('bdSundayDutyLabel').textContent = `(+) Sunday / Off-Day Duty (${pay.sundayDutyDays} × ${formatINR(pay.perDayRate)})`;
       document.getElementById('bdSundayDutyPay').textContent = `+${formatINR(pay.sundayDutyEarnings)}`;
@@ -1309,15 +1487,64 @@
 
       document.getElementById('bdAdvancePay').textContent = `-${formatINR(pay.totalAdvance)}`;
       document.getElementById('bdTotalNet').textContent = formatINR(pay.netPayable);
+
+      // 2) Render Yearly Sub-view
+      const yr = calculateYearlySummary(y);
+      document.getElementById('yrTitleLabel').textContent = `Year ${y}`;
+      document.getElementById('yrTotalEarnings').textContent = formatINR(yr.totalNetEarnings);
+      document.getElementById('yrTotalOtPay').textContent = formatINR(yr.totalOtEarnings);
+      document.getElementById('yrHeroPresent').textContent = `${yr.totalPresent}d`;
+      document.getElementById('yrHeroOtHrs').textContent = `${yr.totalOtHours}h`;
+      document.getElementById('yrHeroBonus').textContent = formatINR(yr.totalBonusEarned);
+
+      document.getElementById('yrStatPresent').textContent = yr.totalPresent;
+      document.getElementById('yrStatHalf').textContent = yr.totalHalf;
+      document.getElementById('yrStatAbsent').textContent = yr.totalAbsent;
+      document.getElementById('yrStatSundayDuty').textContent = yr.totalSundayDuty;
+      document.getElementById('yrStatOtHrs').textContent = `${yr.totalOtHours}h`;
+      document.getElementById('yrStatAdvance').textContent = formatINR(yr.totalAdvance);
+
+      const listEl = document.getElementById('yearlyMonthsList');
+      listEl.innerHTML = '';
+
+      yr.months.forEach(item => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full py-2.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 px-1.5 rounded-xl transition';
+        const subText = item.hasLoggedWork
+          ? `P:${item.presentDays} • HD:${item.halfDays} • A:${item.absentDays} • SD:${item.sundayDutyDays} • OT:${item.totalOtHours}h`
+          : 'No duty logged';
+
+        row.innerHTML = `
+          <div>
+            <div class="text-xs font-extrabold text-slate-900 dark:text-white">${MONTHS_FULL[item.monthIndex]}</div>
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">${subText}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-extrabold ${item.netPayable > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">${formatINR(item.netPayable)}</div>
+            <div class="text-[9px] font-bold text-indigo-500">Details →</div>
+          </div>
+        `;
+
+        row.addEventListener('click', () => {
+          state.viewMonth = item.monthIndex;
+          state.analysisMode = 'monthly';
+          renderAll();
+          const sc = document.getElementById('appScrollContainer');
+          if (sc) sc.scrollTop = 0;
+        });
+
+        listEl.appendChild(row);
+      });
     }
 
     function populateSettingsForm() {
       document.getElementById('inpCompanyName').value = state.settings.companyName || '';
       document.getElementById('inpEmployeeName').value = state.settings.employeeName || '';
       document.getElementById('inpDesignation').value = state.settings.designation || '';
-      document.getElementById('inpMonthlySalary').value = state.settings.monthlySalary ?? 15000;
+      document.getElementById('inpMonthlySalary').value = state.settings.monthlySalary ?? 14500;
       document.getElementById('inpStandardHours').value = state.settings.standardHours ?? 8;
-      document.getElementById('inpCustomOtRate').value = state.settings.customOtRate ?? 0;
+      document.getElementById('inpCustomOtRate').value = state.settings.customOtRate ?? 70;
       document.getElementById('inpBonusAmount').value = state.settings.bonusAmount ?? 1000;
       document.getElementById('inpMaxLeavesForBonus').value = state.settings.maxLeavesForBonus ?? 0;
     }
@@ -1341,7 +1568,7 @@
       });
     }
 
-    function openDayModal(dateKey) {
+    function openDayModal(dateKey, focusOt) {
       state.selectedDateKey = dateKey;
       const { y, m, d } = parseDateKey(dateKey);
       const dayName = DAYS_SHORT[new Date(y, m, d).getDay()];
@@ -1351,13 +1578,20 @@
       const defaultChoice = info.status === 'NONE' ? (info.isSunday ? 'SD' : 'P') : info.status;
       highlightModalStatus(defaultChoice);
 
-      document.getElementById('modalOtInput').value = info.ot > 0 ? info.ot : '';
+      const otInput = document.getElementById('modalOtInput');
+      otInput.value = info.ot > 0 ? info.ot : '';
       document.getElementById('modalAdvanceInput').value = info.advance > 0 ? info.advance : '';
       document.getElementById('modalNoteInput').value = info.note || '';
+
+      renderAttendanceTab();
 
       const modal = document.getElementById('dayModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+
+      if (focusOt) {
+        setTimeout(() => otInput.focus(), 80);
+      }
     }
 
     function closeDayModal() {
@@ -1367,13 +1601,24 @@
     }
 
     // =========================================================
-    // TAB NAVIGATION
+    // TAB NAVIGATION (4 BOTTOM TABS: Attendance, Analysis, Yearly, Settings)
     // =========================================================
     function switchTab(tabName) {
       state.activeTab = tabName;
-      document.getElementById('tabAttendance').classList.toggle('hidden', tabName !== 'attendance');
-      document.getElementById('tabAnalysis').classList.toggle('hidden', tabName !== 'analysis');
-      document.getElementById('tabSettings').classList.toggle('hidden', tabName !== 'settings');
+
+      const isAttendance = tabName === 'attendance';
+      const isSettings = tabName === 'settings';
+      const isAnalysisOrYearly = tabName === 'analysis' || tabName === 'yearly';
+
+      if (tabName === 'yearly') {
+        state.analysisMode = 'yearly';
+      } else if (tabName === 'analysis') {
+        state.analysisMode = 'monthly';
+      }
+
+      document.getElementById('tabAttendance').classList.toggle('hidden', !isAttendance);
+      document.getElementById('tabAnalysis').classList.toggle('hidden', !isAnalysisOrYearly);
+      document.getElementById('tabSettings').classList.toggle('hidden', !isSettings);
 
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         const active = btn.getAttribute('data-tab') === tabName;
@@ -1388,7 +1633,7 @@
       const scrollEl = document.getElementById('appScrollContainer');
       if (scrollEl) scrollEl.scrollTop = 0;
 
-      if (tabName === 'settings') populateSettingsForm();
+      if (isSettings) populateSettingsForm();
       renderAll();
     }
 
@@ -1473,7 +1718,15 @@
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
       });
 
-      // Month Navigation
+      // Analysis Monthly | Yearly Top Switcher
+      document.getElementById('btnModeMonthly').addEventListener('click', () => {
+        switchTab('analysis');
+      });
+      document.getElementById('btnModeYearly').addEventListener('click', () => {
+        switchTab('yearly');
+      });
+
+      // Month & Year Navigation
       function changeMonth(delta) {
         let m = state.viewMonth + delta;
         let y = state.viewYear;
@@ -1489,18 +1742,27 @@
       document.getElementById('anaPrevMonthBtn').addEventListener('click', () => changeMonth(-1));
       document.getElementById('anaNextMonthBtn').addEventListener('click', () => changeMonth(1));
 
+      document.getElementById('yrPrevBtn').addEventListener('click', () => {
+        state.viewYear--;
+        renderAll();
+      });
+      document.getElementById('yrNextBtn').addEventListener('click', () => {
+        state.viewYear++;
+        renderAll();
+      });
+
       document.getElementById('jumpTodayBtn').addEventListener('click', () => {
         const d = new Date();
         state.viewYear = d.getFullYear();
         state.viewMonth = d.getMonth();
+        state.selectedDateKey = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
         renderAll();
-        showToast('Jumped to current month');
+        showToast('Jumped to today');
       });
 
-      // Quick Mark Today Buttons
-      function quickMarkToday(status) {
-        const d = new Date();
-        const key = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
+      // Quick Action Bar (Present, Absent, + OT)
+      function quickMarkSelected(status) {
+        const key = state.selectedDateKey;
         const existing = state.records[key] || {};
         state.records[key] = {
           status,
@@ -1508,20 +1770,66 @@
           advance: Number(existing.advance) || 0,
           note: existing.note || ''
         };
-        state.viewYear = d.getFullYear();
-        state.viewMonth = d.getMonth();
         persistChange();
         renderAll();
-        showToast(status === 'P' ? 'Marked Today Present ✓' : 'Marked Today Absent ✕');
+        showToast(status === 'P' ? 'Marked Present ✓' : 'Marked Absent ✕');
       }
 
-      document.getElementById('btnQuickPresentToday').addEventListener('click', () => quickMarkToday('P'));
-      document.getElementById('btnQuickAbsentToday').addEventListener('click', () => quickMarkToday('A'));
+      document.getElementById('btnQuickPresent').addEventListener('click', () => quickMarkSelected('P'));
+      document.getElementById('btnQuickAbsent').addEventListener('click', () => quickMarkSelected('A'));
+
+      const otDrawer = document.getElementById('quickOtDrawer');
+      document.getElementById('btnQuickOtToggle').addEventListener('click', () => {
+        otDrawer.classList.toggle('hidden');
+      });
+      document.getElementById('btnCloseQuickOt').addEventListener('click', () => {
+        otDrawer.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.quick-ot-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const addHrs = parseFloat(btn.getAttribute('data-quick-ot')) || 1;
+          const key = state.selectedDateKey;
+          const { y, m, d } = parseDateKey(key);
+          const eff = getEffectiveDay(y, m, d);
+          const nextStatus = eff.status === 'NONE' ? (eff.isSunday ? 'SD' : 'P') : eff.status;
+          const nextOt = Math.min(24, (Number(eff.ot) || 0) + addHrs);
+
+          state.records[key] = {
+            status: nextStatus,
+            ot: nextOt,
+            advance: eff.advance,
+            note: eff.note
+          };
+          persistChange();
+          renderAll();
+          otDrawer.classList.add('hidden');
+          showToast(`+${addHrs}h OT added (Total: ${nextOt}h)`);
+        });
+      });
+
+      document.getElementById('btnQuickOtCustom').addEventListener('click', () => {
+        otDrawer.classList.add('hidden');
+        openDayModal(state.selectedDateKey, true);
+      });
 
       // Day Modal Events
       document.querySelectorAll('.status-choice-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           highlightModalStatus(btn.getAttribute('data-status'));
+        });
+      });
+
+      document.querySelectorAll('.modal-ot-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.getAttribute('data-modal-ot')) || 0;
+          const inp = document.getElementById('modalOtInput');
+          if (val === 0) {
+            inp.value = '';
+          } else {
+            const cur = parseFloat(inp.value) || 0;
+            inp.value = Math.min(24, cur + val);
+          }
         });
       });
 
@@ -1544,7 +1852,7 @@
         persistChange();
         renderAll();
         closeDayModal();
-        showToast('Attendance entry saved!');
+        showToast('Attendance & OT saved!');
       });
 
       document.getElementById('btnClearDayRecord').addEventListener('click', () => {
@@ -1582,8 +1890,8 @@
         const y = state.viewYear;
         const m = state.viewMonth;
         const pay = calculateMonthPayroll(y, m);
-        const cName = (state.settings.companyName || '').trim() || 'Company';
-        const eName = (state.settings.employeeName || '').trim() || 'Employee';
+        const cName = (state.settings.companyName || '').trim() || 'Modi Natural Limited';
+        const eName = (state.settings.employeeName || '').trim() || 'Judhistir Patra';
 
         const lines = [
           `*${cName} - Salary & Attendance Slip*`,
@@ -1623,8 +1931,8 @@
         const y = state.viewYear;
         const m = state.viewMonth;
         const pay = calculateMonthPayroll(y, m);
-        const cName = (state.settings.companyName || '').trim() || 'Company';
-        const eName = (state.settings.employeeName || '').trim() || 'Employee';
+        const cName = (state.settings.companyName || '').trim() || 'Modi Natural Limited';
+        const eName = (state.settings.employeeName || '').trim() || 'Judhistir Patra';
 
         const rows = [
           ['Company', cName],
