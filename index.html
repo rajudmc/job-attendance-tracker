@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" id="metaThemeColor" />
+  <title>Job Attendance Tracker</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+      user-select: none;
+    }
+    input, select, textarea {
+      user-select: text;
+    }
+    html, body {
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior-y: contain;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    #appScrollContainer {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
+      padding-bottom: 110px;
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1.1;
+      transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .cal-cell:active {
+      transform: scale(0.93);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.18s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- =========================================================
+       MANDATORY GOOGLE SIGN-IN GATE (NO OFFLINE SKIP BUTTON)
+  ========================================================= -->
+  <div id="authGateScreen" class="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-5 transition-colors duration-200">
+    <div class="max-w-sm w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl text-center space-y-5 animate-view">
+      <!-- App Icon -->
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-lg">
+        <i data-lucide="calendar-check" class="w-8 h-8"></i>
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="text-xl font-extrabold text-slate-900 dark:text-white">Job Attendance Tracker</h1>
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
+          Sign in with Google to permanently save and sync your attendance, OT, and salary records across devices.
+        </p>
+      </div>
+
+      <!-- Loading Spinner while checking Firebase Auth session -->
+      <div id="authCheckingBox" class="py-3 flex flex-col items-center justify-center gap-2">
+        <div class="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Checking account session...</p>
+      </div>
+
+      <!-- Continue with Google Button -->
+      <div id="authActionBox" class="hidden space-y-3">
+        <button type="button" id="btnGoogleSignIn" class="w-full py-3.5 px-4 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-98 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-3 transition">
+          <!-- Official Google 'G' SVG -->
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.23 1.18-3.26 0-6.02-2.2-7.01-5.16H.99v3.14C3.01 21.16 7.21 24 12 24Z"/>
+            <path fill="#FBBC05" d="M4.99 14.01c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.15H.99C.36 7.41 0 8.82 0 10.32s.36 2.91.99 4.17l4-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.01 2.84.99 6.85l4 3.14c.99-2.96 3.75-5.24 7.01-5.24Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <!-- Error / Firebase Config Notice -->
+        <div id="authErrorBox" class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 p-3 text-left text-[11px] text-rose-700 dark:text-rose-300 leading-relaxed"></div>
+
+        <!-- Optional quick Firebase Config setup button if placeholder keys are used -->
+        <button type="button" id="btnToggleFirebaseSetup" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+          Configure Firebase Project Keys
+        </button>
+
+        <div id="firebaseSetupPanel" class="hidden text-left bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 space-y-2">
+          <p class="text-[11px] font-bold text-slate-700 dark:text-slate-300">Paste Firebase Web App Config (JSON):</p>
+          <textarea id="inpFirebaseConfigJson" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-[11px] font-mono focus:outline-none focus:border-indigo-500"></textarea>
+          <button type="button" id="btnSaveFirebaseConfig" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">
+            Save & Reload Firebase
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[10px] font-semibold text-slate-400 dark:text-slate-500">
+        100% Secure Google Sign-In • Automatic Lifetime Cloud Backup
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOP FIXED HEADER
+  ========================================================= -->
+  <header class="shrink-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors duration-200">
+    <!-- Profile, Company/Worker Name, Theme Toggle & Year Quick Pill -->
+    <div class="max-w-lg mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- Circular Profile Avatar -->
+      <button type="button" id="headerProfileBtn" title="Profile & Settings" class="relative w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-950 border-2 border-indigo-500/40 overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition shadow-xs">
+        <img id="headerDpImg" src="" alt="DP" class="w-full h-full object-cover hidden" />
+        <span id="headerDpInitials" class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
+          <i data-lucide="user" class="w-5 h-5"></i>
+        </span>
+      </button>
+
+      <!-- Company Name & Employee Name -->
+      <div class="flex-1 min-w-0 text-center px-1 cursor-pointer" id="headerTitleArea">
+        <h1 id="headerCompanyName" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate leading-tight">
+          Tap Settings to setup
+        </h1>
+        <p id="headerWorkerName" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
+          Set company, employee & fixed salary
+        </p>
+      </div>
+
+      <!-- Day/Night Theme Toggle & Quick Year Button -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="themeToggleBtn" title="Toggle Day / Night Theme" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 flex items-center justify-center active:scale-95 transition" aria-label="Toggle Theme">
+          <span id="themeIconWrap" class="flex items-center justify-center">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+          </span>
+        </button>
+
+        <button type="button" id="yearlyQuickBtn" title="Yearly Overview" class="px-2.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 hover:bg-indigo-100 dark:hover:bg-indigo-900 active:scale-95 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold flex items-center gap-1 transition">
+          <span id="headerYearBadge">2026</span>
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN SCROLLABLE AREA
+  ========================================================= -->
+  <div id="appScrollContainer">
+    <main class="max-w-lg mx-auto px-3.5 pt-3 space-y-3">
+
+      <!-- Setup Reminder Banner (Shown when default state is completely empty) -->
+      <div id="setupPromptBanner" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 p-3 flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold text-amber-900 dark:text-amber-200">Complete Initial Setup</p>
+          <p class="text-[11px] font-medium text-amber-700 dark:text-amber-300/90 mt-0.5">Fixed salary is ₹0. Tap Setup to add your company & salary.</p>
+        </div>
+        <button type="button" id="bannerGoSettingsBtn" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shrink-0 active:scale-95 transition">
+          Setup
+        </button>
+      </div>
+
+      <!-- =======================================================
+           TAB 1: CALENDAR VIEW
+      ======================================================= -->
+      <section id="tabCalendar" class="animate-view space-y-3">
+        <!-- Month Switcher Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-2.5 flex items-center justify-between">
+          <button type="button" id="prevMonthBtn" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition" aria-label="Previous Month">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+
+          <div class="text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              <span id="calMonthYearLabel" class="text-base font-extrabold text-slate-900 dark:text-white">December 2026</span>
+              <button type="button" id="jumpTodayBtn" class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-extrabold active:scale-95 transition">
+                Today
+              </button>
+            </div>
+            <p id="calQuickSummary" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+              Present: 0 • Absent: 0 • <span class="text-emerald-600 dark:text-emerald-400 font-extrabold">OT: 0h</span> • Off: 4
+            </p>
+          </div>
+
+          <button type="button" id="nextMonthBtn" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition" aria-label="Next Month">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- 7-Column Calendar Grid -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-3">
+          <div class="grid grid-cols-7 gap-1 text-center mb-2">
+            <div class="text-[11px] font-extrabold text-rose-500">SUN</div>
+            <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500">MON</div>
+            <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500">TUE</div>
+            <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500">WED</div>
+            <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500">THU</div>
+            <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500">FRI</div>
+            <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500">SAT</div>
+          </div>
+
+          <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+          <!-- Legend -->
+          <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Present</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> +OT</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Absent</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-600 inline-block"></span> Weekend Off</span>
+          </div>
+        </div>
+
+        <!-- Selected Date Action Pad -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selected Date (Tap active button again to toggle off)</p>
+              <p id="selectedDateText" class="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5">7 December 2026 (Mon)</p>
+            </div>
+            <span id="selectedStatusBadge" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Not Marked
+            </span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" id="btnMarkPresent" class="py-3 px-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-xs shadow-xs flex flex-col items-center justify-center gap-1 transition">
+              <span class="text-sm leading-none">✓</span>
+              <span>Present</span>
+            </button>
+
+            <button type="button" id="btnMarkAbsent" class="py-3 px-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs shadow-xs flex flex-col items-center justify-center gap-1 transition">
+              <span class="text-sm leading-none">✕</span>
+              <span>Absent</span>
+            </button>
+
+            <button type="button" id="btnMarkOt" class="py-3 px-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs shadow-xs flex flex-col items-center justify-center gap-1 transition">
+              <span class="text-sm leading-none">+OT</span>
+              <span>Overtime</span>
+            </button>
+
+            <button type="button" id="btnMarkWeekend" class="py-3 px-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 active:scale-95 text-slate-800 dark:text-slate-200 font-extrabold text-xs shadow-xs flex flex-col items-center justify-center gap-1 transition">
+              <span class="text-sm leading-none">OFF</span>
+              <span>Weekend</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           TAB 2: MONTHLY ANALYSIS & SALARY BREAKDOWN
+      ======================================================= -->
+      <section id="tabAnalysis" class="hidden animate-view space-y-3">
+        <!-- Month Switcher -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs px-3.5 py-2.5 flex items-center justify-between">
+          <button type="button" id="anaPrevMonthBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 font-bold transition">
+            ‹
+          </button>
+          <div class="text-center">
+            <h2 id="anaMonthLabel" class="text-sm font-extrabold text-slate-900 dark:text-white">December 2026</h2>
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Monthly Salary & Attendance Summary</p>
+          </div>
+          <button type="button" id="anaNextMonthBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 font-bold transition">
+            ›
+          </button>
+        </div>
+
+        <!-- Net Payable Salary Card -->
+        <div class="rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 text-white p-4 shadow-md">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Net Payable Salary</p>
+              <p id="anaNetSalary" class="text-3xl font-extrabold tracking-tight mt-1">₹0</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-xs border border-white/20 rounded-xl px-3 py-2 text-right">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-100">Working Days</p>
+              <p id="anaPaidDaysRatio" class="text-base font-extrabold mt-0.5">0 / 27</p>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs font-semibold text-indigo-100">
+            <span id="anaCompanySub" class="truncate max-w-[55%]">Your Company</span>
+            <span id="anaDailyWageSub">Per-Day (÷26): ₹0</span>
+          </div>
+        </div>
+
+        <!-- 4 Metric Cards (Original Clean Layout) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Working Days</p>
+              <p id="statWorking" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">0</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center font-extrabold text-sm">P</span>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-emerald-200/80 dark:border-emerald-900/60 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total OT Hours</p>
+              <p id="statOtHours" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0h</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-extrabold text-xs">OT</span>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Absent Days</p>
+              <p id="statAbsent" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center font-extrabold text-sm">A</span>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Weekend Off</p>
+              <p id="statWeekendOff" class="text-2xl font-extrabold text-slate-700 dark:text-slate-300 mt-0.5">4</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-extrabold text-xs">OFF</span>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown Card (Original Clean Layout) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Salary & Bonus Breakdown</h3>
+
+          <div class="flex items-center justify-between text-sm">
+            <span id="bdFixedLabel" class="font-semibold text-slate-600 dark:text-slate-300">Fixed Monthly Salary</span>
+            <span id="bdFixedPay" class="font-extrabold text-slate-900 dark:text-white">₹0</span>
+          </div>
+
+          <div class="flex items-center justify-between text-sm">
+            <span id="bdAbsentLabel" class="font-semibold text-slate-600 dark:text-slate-300">Absent Deduction (0 days × ₹0)</span>
+            <span id="bdAbsentPay" class="font-extrabold text-rose-600 dark:text-rose-400">-₹0</span>
+          </div>
+
+          <div class="flex items-center justify-between text-sm">
+            <span id="bdWeekendWorkLabel" class="font-semibold text-slate-600 dark:text-slate-300">Weekend Duty Extra (0 days × ₹0)</span>
+            <span id="bdWeekendWorkPay" class="font-extrabold text-indigo-600 dark:text-indigo-400">+₹0</span>
+          </div>
+
+          <div class="flex items-center justify-between text-sm">
+            <span id="bdOtLabel" class="font-semibold text-slate-600 dark:text-slate-300">Overtime Earnings (0h × ₹0)</span>
+            <span id="bdOtPay" class="font-extrabold text-emerald-600 dark:text-emerald-400">+₹0</span>
+          </div>
+
+          <div class="flex items-start justify-between text-sm pt-1.5 border-t border-slate-100 dark:border-slate-800">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-slate-700 dark:text-slate-200">Attendance Bonus</span>
+                <span id="bdBonusPill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Pending</span>
+              </div>
+              <p id="bdBonusNote" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Pending: 0/27 working days</p>
+            </div>
+            <span id="bdBonusPay" class="font-extrabold text-indigo-600 dark:text-indigo-400">+₹0</span>
+          </div>
+
+          <div class="flex items-center justify-between text-sm pt-1.5 border-t border-slate-100 dark:border-slate-800">
+            <span class="font-semibold text-slate-600 dark:text-slate-300">Advance / Deductions</span>
+            <span id="bdAdvancePay" class="font-extrabold text-rose-600 dark:text-rose-400">-₹0</span>
+          </div>
+        </div>
+
+        <!-- Export Actions: WhatsApp Report & Download Excel (CSV) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="btnWhatsappReport" class="py-3.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-1.5 transition">
+            <span>📲</span>
+            <span>WhatsApp Report</span>
+          </button>
+
+          <button type="button" id="btnDownloadCsv" class="py-3.5 px-3 rounded-2xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-1.5 transition">
+            <span>📥</span>
+            <span>Download Excel</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           TAB 3: YEARLY OVERVIEW (12-MONTH COMPACT GRID)
+      ======================================================= -->
+      <section id="tabYearly" class="hidden animate-view space-y-3">
+        <!-- Year Switcher -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs px-3.5 py-2.5 flex items-center justify-between">
+          <button type="button" id="yrPrevBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div class="text-center">
+            <h2 id="yrTitleLabel" class="text-sm font-extrabold text-slate-900 dark:text-white">2026 Yearly Report</h2>
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Tap any month card to open calendar</p>
+          </div>
+          <button type="button" id="yrNextBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Annual Totals Summary Card -->
+        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-4 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-200">Total Net Earnings</p>
+              <p id="yrTotalEarnings" class="text-2xl font-extrabold mt-0.5">₹0</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-xs font-extrabold text-indigo-200" id="yrBadgeYear">2026</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 pt-2.5 border-t border-white/15 text-center">
+            <div class="bg-white/5 rounded-xl py-1.5 px-1">
+              <p class="text-[10px] font-semibold text-blue-300">Present</p>
+              <p id="yrTotalWorking" class="text-sm font-extrabold text-white mt-0.5">0</p>
+            </div>
+            <div class="bg-white/5 rounded-xl py-1.5 px-1">
+              <p class="text-[10px] font-semibold text-rose-300">Absent</p>
+              <p id="yrTotalAbsent" class="text-sm font-extrabold text-white mt-0.5">0</p>
+            </div>
+            <div class="bg-white/5 rounded-xl py-1.5 px-1">
+              <p class="text-[10px] font-semibold text-indigo-300">Sun Work</p>
+              <p id="yrTotalSunWork" class="text-sm font-extrabold text-white mt-0.5">0</p>
+            </div>
+            <div class="bg-emerald-500/15 border border-emerald-400/20 rounded-xl py-1.5 px-1">
+              <p class="text-[10px] font-semibold text-emerald-300">OT Hours</p>
+              <p id="yrTotalOt" class="text-sm font-extrabold text-emerald-300 mt-0.5">0h</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12-Month Mini Calendar Grid -->
+        <div id="yearlyMonthsGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- =======================================================
+           TAB 4: SETTINGS & CLOUD ACCOUNT (NO RESET BUTTON)
+      ======================================================= -->
+      <section id="tabSettings" class="hidden animate-view space-y-3">
+        <!-- Google Account & Cloud Sync Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <img id="accountGoogleAvatar" src="" alt="Google DP" class="w-11 h-11 rounded-full border border-slate-200 dark:border-slate-700 object-cover shrink-0 hidden" />
+              <div id="accountGoogleFallback" class="w-11 h-11 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-sm flex items-center justify-center shrink-0">
+                G
+              </div>
+              <div class="min-w-0">
+                <p id="accountDisplayName" class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Google Account</p>
+                <p id="accountEmailText" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Not signed in</p>
+              </div>
+            </div>
+            <span id="cloudSyncBadge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0">
+              Synced to Cloud ✓
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button type="button" id="btnSyncNow" class="py-2.5 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Sync Now</span>
+            </button>
+
+            <button type="button" id="btnLogout" class="py-2.5 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/80 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Profile Photo Upload & Crop Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 flex items-center gap-3.5">
+          <div class="w-16 h-16 rounded-full bg-indigo-100 dark:bg-indigo-950 border-2 border-indigo-500/30 overflow-hidden flex items-center justify-center shrink-0">
+            <img id="settingsDpImg" src="" alt="Profile Photo" class="w-full h-full object-cover hidden" />
+            <span id="settingsDpInitials" class="text-xl font-extrabold text-indigo-700 dark:text-indigo-300">DP</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Employee Photo</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Upload & crop circular profile avatar</p>
+            <div class="mt-2 flex items-center gap-2">
+              <label for="dpFileInput" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-extrabold cursor-pointer transition">
+                Choose Photo
+              </label>
+              <button type="button" id="removeDpBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 text-xs font-bold hidden">
+                Remove
+              </button>
+              <input type="file" id="dpFileInput" accept="image/*" class="hidden" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Company, Employee & Salary Settings Form -->
+        <form id="settingsForm" class="space-y-3">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Company & Employee Details</h3>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Company Name</label>
+              <input type="text" id="inpCompanyName" placeholder="Enter Company Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Employee Name</label>
+              <input type="text" id="inpWorkerName" placeholder="Enter Employee Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Fixed Salary, OT & Advance</h3>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Monthly Fixed Salary (₹)</label>
+                <input type="number" id="inpMonthlySalary" min="0" step="1" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-bold" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Hourly OT Rate (₹)</label>
+                <input type="number" id="inpOtHourlyRate" min="0" step="0.5" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-bold" />
+              </div>
+            </div>
+
+            <div>
+              <label id="lblAdvanceMonth" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Advance / Deductions (₹)</label>
+              <input type="number" id="inpAdvanceDeduction" min="0" step="1" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-bold" />
+            </div>
+          </div>
+
+          <!-- Dedicated Attendance Bonus Rule Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Attendance Bonus Rule</h3>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="inpBonusEnabled" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Enable</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Bonus Amount (₹)</label>
+                <input type="number" id="inpAttendanceBonus" min="0" step="1" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-bold" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Allowed Absents</label>
+                <select id="inpBonusMaxMiss" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none text-sm font-bold">
+                  <option value="0">0 Absent (Full Month)</option>
+                  <option value="1">1 Absent Allowed</option>
+                  <option value="2">2 Absents Allowed</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed space-y-1">
+              <p>• <strong>Fixed Salary Rule:</strong> Earn 100% Fixed Salary on 0 absents (25, 26, or 27 working-day months). Each absent deducts <code class="text-rose-500 font-bold">Fixed Salary ÷ 26</code>.</p>
+              <p>• <strong>Sunday Duty Extra:</strong> Working on Sunday adds <code class="text-indigo-500 font-bold">Fixed Salary ÷ 26</code> per Sunday worked.</p>
+              <p>• <strong>Attendance Bonus:</strong> Unlocks when all working days are completed within your allowed absents limit.</p>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white font-extrabold text-sm shadow-md transition">
+            Save Settings
+          </button>
+        </form>
+
+        <!-- Offline JSON Backup & Restore ONLY (No Reset Button) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Offline Data Backup</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btnExportJson" class="py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Export JSON Backup</span>
+            </button>
+            <label for="importJsonInput" class="py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Restore JSON Backup</span>
+            </label>
+            <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       BOTTOM FIXED TAB BAR (3 TABS: Calendar, Analysis, Settings)
+  ========================================================= -->
+  <nav class="shrink-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg bottom-nav-safe transition-colors duration-200">
+    <div class="max-w-lg mx-auto grid grid-cols-3">
+      <button type="button" data-tab="calendar" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-indigo-600 dark:text-indigo-400 font-extrabold transition">
+        <i data-lucide="calendar" class="w-5 h-5"></i>
+        <span class="text-[11px]">Calendar</span>
+      </button>
+
+      <button type="button" data-tab="analysis" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 font-bold transition">
+        <i data-lucide="indian-rupee" class="w-5 h-5"></i>
+        <span class="text-[11px]">Analysis</span>
+      </button>
+
+      <button type="button" data-tab="settings" class="nav-tab-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 font-bold transition">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+        <span class="text-[11px]">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       MODAL 1: OVERTIME HOURS SELECTOR
+  ========================================================= -->
+  <div id="otModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 animate-view">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">Overtime Hours (+OT)</h3>
+          <p id="otModalDateLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Marks day Present + green +OT badge</p>
+        </div>
+        <button type="button" id="closeOtModalBtn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-ot="0.5" class="ot-preset-btn py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-extrabold text-sm border border-emerald-200 dark:border-emerald-800">0.5h</button>
+        <button type="button" data-ot="1" class="ot-preset-btn py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-extrabold text-sm border border-emerald-200 dark:border-emerald-800">1h</button>
+        <button type="button" data-ot="1.5" class="ot-preset-btn py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-extrabold text-sm border border-emerald-200 dark:border-emerald-800">1.5h</button>
+        <button type="button" data-ot="2" class="ot-preset-btn py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-extrabold text-sm border border-emerald-200 dark:border-emerald-800">2h</button>
+        <button type="button" data-ot="3" class="ot-preset-btn py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-extrabold text-sm border border-emerald-200 dark:border-emerald-800">3h</button>
+        <button type="button" data-ot="4" class="ot-preset-btn py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-extrabold text-sm border border-emerald-200 dark:border-emerald-800">4h</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input type="number" id="customOtInput" min="0" max="24" step="0.5" placeholder="Custom OT hours (e.g. 2.5)" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold focus:outline-none focus:border-emerald-500" />
+        <button type="button" id="saveCustomOtBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
+          Save OT
+        </button>
+      </div>
+
+      <button type="button" id="clearOtBtn" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 font-bold text-xs">
+        Remove OT (0h)
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: CIRCULAR PROFILE PHOTO CROPPER
+  ========================================================= -->
+  <div id="cropModal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 animate-view">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Crop Profile Photo</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Drag image to center inside the circle</p>
+        </div>
+        <button type="button" id="closeCropModalBtn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="flex justify-center">
+        <div class="relative w-60 h-60 rounded-2xl overflow-hidden bg-slate-900 border-2 border-slate-200 dark:border-slate-700 touch-none">
+          <canvas id="cropCanvas" width="240" height="240" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <div class="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
+          <span>Zoom</span>
+          <span id="cropZoomLabel">1.0x</span>
+        </div>
+        <input type="range" id="cropZoomSlider" min="1" max="3" step="0.05" value="1" class="w-full accent-indigo-600" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="cancelCropBtn" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-extrabold text-xs">
+          Cancel
+        </button>
+        <button type="button" id="saveCropBtn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm">
+          Save Photo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOAST MESSAGE BOX
+  ========================================================= -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 border border-slate-700/60">
+    Saved!
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT LOGIC (FIREBASE AUTH + FIRESTORE SYNC)
+  ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // FIREBASE CONFIGURATION (Replace with your Firebase Web Config)
+    // =========================================================
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_FIREBASE_APP_ID"
+    };
+
+    const FB_CONFIG_STORAGE_KEY = 'job_attendance_firebase_config_v1';
+    const STORAGE_PREFIX = 'job_attendance_tracker_fixed_salary_v2_';
+
+    function getActiveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return JSON.parse(__firebase_config);
+        } catch (e) {}
+      }
+      try {
+        const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function isPlaceholderConfig(cfg) {
+      return !cfg || !cfg.apiKey || cfg.apiKey === 'YOUR_FIREBASE_API_KEY' || !cfg.projectId || cfg.projectId === 'YOUR_PROJECT_ID';
+    }
+
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let firebaseReady = false;
+    const activeFbConfig = getActiveFirebaseConfig();
+
+    try {
+      if (!isPlaceholderConfig(activeFbConfig)) {
+        fbApp = initializeApp(activeFbConfig);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+        setPersistence(fbAuth, browserLocalPersistence).catch(() => {});
+        firebaseReady = true;
+      }
+    } catch (err) {
+      console.error('Firebase init failed:', err);
+    }
+
+    const MONTHS_FULL = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    // Zero pre-filled dummy data defaults
+    function getDefaultSettings() {
+      return {
+        companyName: '',
+        employeeName: '',
+        employeePhoto: '',
+        monthlySalary: 0,
+        otHourlyRate: 0,
+        bonusEnabled: true,
+        attendanceBonus: 0,
+        bonusMaxMiss: 0,
+        advanceDeduction: 0,
+        monthlyAdvances: {},
+        theme: 'dark'
+      };
+    }
+
+    const initDate = new Date();
+    let state = {
+      user: null, // Firebase User object { uid, displayName, email, photoURL }
+      syncStatus: 'offline', // 'synced' | 'syncing' | 'offline' | 'error'
+      lastUpdatedAt: 0,
+      activeTab: 'calendar',
+      viewYear: initDate.getFullYear(),
+      viewMonth: initDate.getMonth(),
+      yearlyViewYear: initDate.getFullYear(),
+      selectedDateKey: formatDateKey(initDate.getFullYear(), initDate.getMonth(), initDate.getDate()),
+      lastAutoDateKey: formatDateKey(initDate.getFullYear(), initDate.getMonth(), initDate.getDate()),
+      records: {},
+      settings: getDefaultSettings()
+    };
+
+    function formatDateKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function formatMonthKey(y, m) {
+      return `${y}-${String(m + 1).padStart(2, '0')}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return { y, m: m - 1, d };
+    }
+
+    function formatINR(num) {
+      return '₹' + Math.round(num || 0).toLocaleString('en-IN');
+    }
+
+    function refreshLucideIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const iconWrap = document.getElementById('themeIconWrap');
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (iconWrap) {
+        iconWrap.innerHTML = isDark
+          ? '<i data-lucide="sun" class="w-4 h-4"></i>'
+          : '<i data-lucide="moon" class="w-4 h-4"></i>';
+        refreshLucideIcons();
+      }
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isDark ? '#0f172a' : '#ffffff');
+      }
+    }
+
+    // =========================================================
+    // USER-SCOPED LOCAL CACHE + FIREBASE CLOUD FIRESTORE SYNC
+    // =========================================================
+    function getUserCacheKey(uid) {
+      return STORAGE_PREFIX + (uid || 'guest');
+    }
+
+    function updateSyncBadgeUI(status) {
+      state.syncStatus = status;
+      const badge = document.getElementById('cloudSyncBadge');
+      if (!badge) return;
+      if (status === 'synced') {
+        badge.textContent = 'Synced to Cloud ✓';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0';
+      } else if (status === 'syncing') {
+        badge.textContent = 'Syncing...';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 shrink-0';
+      } else if (status === 'error') {
+        badge.textContent = 'Sync Retry Needed';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 shrink-0';
+      } else {
+        badge.textContent = 'Offline Cached';
+        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 shrink-0';
+      }
+    }
+
+    function loadLocalUserCache(uid) {
+      state.records = {};
+      state.settings = getDefaultSettings();
+      state.lastUpdatedAt = 0;
+
+      try {
+        const raw = localStorage.getItem(getUserCacheKey(uid));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.records && typeof parsed.records === 'object') {
+            state.records = parsed.records;
+          }
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            state.settings = Object.assign(getDefaultSettings(), parsed.settings);
+            if (!state.settings.monthlyAdvances || typeof state.settings.monthlyAdvances !== 'object') {
+              state.settings.monthlyAdvances = {};
+            }
+          }
+          state.lastUpdatedAt = Number(parsed.lastUpdatedAt) || 0;
+        }
+      } catch (err) {
+        console.error('Local cache load error:', err);
+      }
+
+      // Pre-fill Employee Name from Google Display Name if currently empty
+      if (state.user && !state.settings.employeeName && state.user.displayName) {
+        state.settings.employeeName = state.user.displayName;
+      }
+      applyTheme(state.settings.theme);
+    }
+
+    function saveLocalUserCache() {
+      if (!state.user) return;
+      try {
+        localStorage.setItem(getUserCacheKey(state.user.uid), JSON.stringify({
+          records: state.records,
+          settings: state.settings,
+          lastUpdatedAt: state.lastUpdatedAt
+        }));
+      } catch (err) {
+        console.error('Local cache save error:', err);
+      }
+    }
+
+    let cloudSyncDebounce = null;
+    async function pushToCloudFirestore(immediate) {
+      if (!state.user || !firebaseReady || !fbDb) {
+        updateSyncBadgeUI('offline');
+        return;
+      }
+      if (!navigator.onLine) {
+        updateSyncBadgeUI('offline');
+        return;
+      }
+
+      const executePush = async () => {
+        try {
+          updateSyncBadgeUI('syncing');
+          const userDocRef = doc(fbDb, 'users', state.user.uid, 'appData', 'main');
+          await setDoc(userDocRef, {
+            records: state.records,
+            settings: state.settings,
+            lastUpdatedAt: state.lastUpdatedAt,
+            email: state.user.email || '',
+            displayName: state.user.displayName || ''
+          }, { merge: true });
+          updateSyncBadgeUI('synced');
+        } catch (err) {
+          console.error('Firestore push error:', err);
+          updateSyncBadgeUI(navigator.onLine ? 'error' : 'offline');
+        }
+      };
+
+      if (immediate) {
+        clearTimeout(cloudSyncDebounce);
+        await executePush();
+      } else {
+        clearTimeout(cloudSyncDebounce);
+        cloudSyncDebounce = setTimeout(executePush, 600);
+      }
+    }
+
+    async function pullFromCloudFirestore(showFeedback) {
+      if (!state.user || !firebaseReady || !fbDb) {
+        updateSyncBadgeUI('offline');
+        return;
+      }
+      if (!navigator.onLine) {
+        updateSyncBadgeUI('offline');
+        if (showFeedback) showToast('You are offline — using cached data');
+        return;
+      }
+
+      try {
+        updateSyncBadgeUI('syncing');
+        const userDocRef = doc(fbDb, 'users', state.user.uid, 'appData', 'main');
+        const snap = await getDoc(userDocRef);
+
+        if (snap.exists()) {
+          const cloudData = snap.data();
+          const cloudTs = Number(cloudData.lastUpdatedAt) || 0;
+
+          // If cloud has newer or existing data and local is older/empty, restore from cloud
+          if (cloudTs >= state.lastUpdatedAt) {
+            state.records = (cloudData.records && typeof cloudData.records === 'object') ? cloudData.records : {};
+            state.settings = Object.assign(getDefaultSettings(), cloudData.settings || {});
+            if (!state.settings.monthlyAdvances || typeof state.settings.monthlyAdvances !== 'object') {
+              state.settings.monthlyAdvances = {};
+            }
+            if (!state.settings.employeeName && state.user.displayName) {
+              state.settings.employeeName = state.user.displayName;
+            }
+            state.lastUpdatedAt = cloudTs;
+            saveLocalUserCache();
+            applyTheme(state.settings.theme);
+            renderAll();
+            updateSyncBadgeUI('synced');
+            if (showFeedback) showToast('Restored latest data from Google Cloud!');
+          } else {
+            // Local cache has newer offline edits; push them up to cloud
+            await pushToCloudFirestore(true);
+            if (showFeedback) showToast('Offline changes synced to Cloud!');
+          }
+        } else {
+          // Brand new Google user in Firestore -> create initial cloud document
+          state.lastUpdatedAt = Date.now();
+          saveLocalUserCache();
+          await pushToCloudFirestore(true);
+          if (showFeedback) showToast('Cloud profile initialized!');
+        }
+      } catch (err) {
+        console.error('Firestore pull error:', err);
+        updateSyncBadgeUI('error');
+        if (showFeedback) showToast('Cloud sync failed — check internet');
+      }
+    }
+
+    function saveStorage() {
+      state.lastUpdatedAt = Date.now();
+      saveLocalUserCache();
+      pushToCloudFirestore(false);
+    }
+
+    function renderAccountCard() {
+      const user = state.user;
+      if (!user) return;
+      const gAvatar = document.getElementById('accountGoogleAvatar');
+      const gFallback = document.getElementById('accountGoogleFallback');
+      const gName = document.getElementById('accountDisplayName');
+      const gEmail = document.getElementById('accountEmailText');
+
+      gName.textContent = user.displayName || state.settings.employeeName || 'Google User';
+      gEmail.textContent = user.email || '';
+
+      if (user.photoURL) {
+        gAvatar.src = user.photoURL;
+        gAvatar.classList.remove('hidden');
+        gFallback.classList.add('hidden');
+      } else {
+        gAvatar.classList.add('hidden');
+        gFallback.classList.remove('hidden');
+        gFallback.textContent = (user.displayName || user.email || 'G')[0].toUpperCase();
+      }
+      updateSyncBadgeUI(state.syncStatus);
+    }
+
+    // Effective status for a date:
+    // Natural Sundays default to 'OFF' unless explicitly marked 'P', 'A', or toggled 'NONE'.
+    function getEffectiveDayData(y, m, d) {
+      const dpUrl = state.settings.employeePhoto || (state.user && state.user.photoURL) || '';
+      const hImg = document.getElementById('headerDpImg');
+      const hInit = document.getElementById('headerDpInitials');
+      const sImg = document.getElementById('settingsDpImg');
+      const sInit = document.getElementById('settingsDpInitials');
+      const remBtn = document.getElementById('removeDpBtn');
+
+      if (dpUrl) {
+        hImg.src = dpUrl;
+        hImg.classList.remove('hidden');
+        hInit.classList.add('hidden');
+
+        sImg.src = dpUrl;
+        sImg.classList.remove('hidden');
+        sInit.classList.add('hidden');
+        remBtn.classList.toggle('hidden', !state.settings.employeePhoto);
+      } else {
+        hImg.classList.add('hidden');
+        hInit.classList.remove('hidden');
+        if (initials) {
+          hInit.textContent = initials;
+          sInit.textContent = initials;
+        } else {
+          hInit.innerHTML = '<i data-lucide="user" class="w-5 h-5"></i>';
+          sInit.textContent = 'DP';
+          refreshLucideIcons();
+        }
+        sImg.classList.add('hidden');
+        sInit.classList.remove('hidden');
+        remBtn.classList.add('hidden');
+      }
+      renderAccountCard();
+    }
+
+    // =========================================================
+    // RENDER TAB 1: CALENDAR
+    // =========================================================
+      // EXACT FIXED SALARY, ABSENT DEDUCTION (÷26), WEEKEND DUTY & BONUS ENGINE
+      // =========================================================
+    // BIND EVENTS (INCLUDING GOOGLE AUTH & CLOUD SYNC)
+    // =========================================================
+    function showAuthError(msg) {
+      const errBox = document.getElementById('authErrorBox');
+      if (!errBox) return;
+      if (!msg) {
+        errBox.classList.add('hidden');
+        errBox.textContent = '';
+      } else {
+        errBox.classList.remove('hidden');
+        errBox.innerHTML = msg;
+      }
+    }
+
+    function initEvents() {
+      // Google Sign-In Button (Popup with automatic Mobile WebView Redirect fallback)
+      document.getElementById('btnGoogleSignIn').addEventListener('click', async () => {
+        showAuthError('');
+        if (!firebaseReady || !fbAuth) {
+          showAuthError('<strong>Firebase Setup Required:</strong> Please click <em>"Configure Firebase Project Keys"</em> below and paste your Firebase Web Config to enable Google Sign-In.');
+          document.getElementById('firebaseSetupPanel').classList.remove('hidden');
+          return;
+        }
+
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        try {
+          await signInWithPopup(fbAuth, provider);
+        } catch (err) {
+          console.warn('Popup sign-in fallback to redirect:', err.code);
+          if (
+            err.code === 'auth/popup-blocked' ||
+            err.code === 'auth/operation-not-supported-in-this-environment' ||
+            err.code === 'auth/cancelled-popup-request'
+          ) {
+            try {
+              await signInWithRedirect(fbAuth, provider);
+            } catch (redirErr) {
+              showAuthError(`Sign-in error: ${redirErr.message}`);
+            }
+          } else if (err.code !== 'auth/popup-closed-by-user') {
+            showAuthError(`Sign-in error (${err.code}): ${err.message}`);
+          }
+        }
+      });
+
+      // Toggle & Save Firebase Config Panel on Login Gate
+      document.getElementById('btnToggleFirebaseSetup').addEventListener('click', () => {
+        const panel = document.getElementById('firebaseSetupPanel');
+        panel.classList.toggle('hidden');
+        const textarea = document.getElementById('inpFirebaseConfigJson');
+        if (!panel.classList.contains('hidden') && !textarea.value) {
+          textarea.value = JSON.stringify(activeFbConfig, null, 2);
+        }
+      });
+
+      document.getElementById('btnSaveFirebaseConfig').addEventListener('click', () => {
+        const raw = document.getElementById('inpFirebaseConfigJson').value.trim();
+        try {
+          // Support pasting either pure JSON or `const firebaseConfig = { ... };`
+          const cleaned = raw
+            .replace(/^[\s\S]*?(\{[\s\S]*\})[\s\S]*$/, '$1')
+            .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+            .replace(/'/g, '"');
+          const parsed = JSON.parse(cleaned);
+          if (!parsed.apiKey || !parsed.projectId) {
+            throw new Error('Missing apiKey or projectId');
+          }
+          localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+          showToast('Firebase config saved! Reloading...');
+          setTimeout(() => window.location.reload(), 600);
+        } catch (e) {
+          showAuthError('Invalid Firebase Config format. Please paste a valid JSON object containing apiKey and projectId.');
+        }
+      });
+
+      // Manual Sync Now Button in Settings
+      document.getElementById('btnSyncNow').addEventListener('click', () => {
+        pullFromCloudFirestore(true);
+      });
+
+      // Logout Button in Settings
+      document.getElementById('btnLogout').addEventListener('click', async () => {
+        if (firebaseReady && fbAuth) {
+          try {
+            await signOut(fbAuth);
+            showToast('Signed out');
+          } catch (e) {
+            showToast('Logout failed');
+          }
+        }
+      });
+
+      // Auto-sync when device comes back online
+      window.addEventListener('online', () => {
+        if (state.user) {
+          pullFromCloudFirestore(false);
+        }
+      });
+      window.addEventListener('offline', () => {
+        updateSyncBadgeUI('offline');
+      });
+
+      document.getElementById('headerProfileBtn').addEventListener('click', () => switchTab('settings'));
+        document.getElementById('headerTitleArea').addEventListener('click', () => switchTab('settings'));
+        document.getElementById('bannerGoSettingsBtn').addEventListener('click', () => switchTab('settings'));
+
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+          applyTheme(state.settings.theme);
+          saveStorage();
+          showToast(state.settings.theme === 'dark' ? 'Night Theme On' : 'Day Theme On');
+        });
+
+        document.getElementById('yearlyQuickBtn').addEventListener('click', () => {
+          state.yearlyViewYear = state.viewYear;
+          switchTab('yearly');
+        });
+
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        function changeMonth(delta) {
+          let m = state.viewMonth + delta;
+          let y = state.viewYear;
+          if (m < 0) { m = 11; y--; }
+          if (m > 11) { m = 0; y++; }
+          state.viewMonth = m;
+          state.viewYear = y;
+          state.selectedDateKey = formatDateKey(y, m, 1);
+          renderAll();
+        }
+
+        document.getElementById('prevMonthBtn').addEventListener('click', () => changeMonth(-1));
+        document.getElementById('nextMonthBtn').addEventListener('click', () => changeMonth(1));
+        document.getElementById('anaPrevMonthBtn').addEventListener('click', () => changeMonth(-1));
+        document.getElementById('anaNextMonthBtn').addEventListener('click', () => changeMonth(1));
+
+        document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+          syncToCurrentDate(true);
+          showToast('Jumped to Today');
+        });
+
+        document.getElementById('yrPrevBtn').addEventListener('click', () => {
+          state.yearlyViewYear--;
+          renderHeader();
+          renderYearly();
+        });
+        document.getElementById('yrNextBtn').addEventListener('click', () => {
+          state.yearlyViewYear++;
+          renderHeader();
+          renderYearly();
+        });
+
+        // Toggle Day Status (Tapping active status button again reverts to 'NONE')
+        function toggleDayStatus(targetStatus) {
+          const { y, m, d } = parseDateKey(state.selectedDateKey);
+          const current = getEffectiveDayData(y, m, d);
+          if (current.status === targetStatus) {
+            state.records[state.selectedDateKey] = { status: 'NONE', ot: 0 };
+            showToast('Cleared');
+          } else {
+            state.records[state.selectedDateKey] = {
+              status: targetStatus,
+              ot: targetStatus === 'P' ? current.ot : 0
+            };
+            const msgMap = {
+              P: current.isSunday ? 'Marked Sunday Duty (+Extra)' : 'Marked Present',
+              A: 'Marked Absent',
+              OFF: 'Marked Weekend Off'
+            };
+            showToast(msgMap[targetStatus] || 'Updated');
+          }
+          saveStorage();
+          renderAll();
+        }
+
+        // OT Modal Handlers
+        function openOtModal() {
+          const { y, m, d } = parseDateKey(state.selectedDateKey);
+          const current = getEffectiveDayData(y, m, d);
+          document.getElementById('otModalDateLabel').textContent = `${d} ${MONTHS_FULL[m]} ${y} — Marks Present + green +OT badge`;
+          document.getElementById('customOtInput').value = current.ot > 0 ? current.ot : '';
+          const modal = document.getElementById('otModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+
+        function closeOtModal() {
+          const modal = document.getElementById('otModal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+
+        function applyOtHours(hours) {
+          const cleanHours = Math.max(0, Math.min(24, Number(hours) || 0));
+          const { y, m, d } = parseDateKey(state.selectedDateKey);
+          const current = getEffectiveDayData(y, m, d);
+          if (cleanHours > 0) {
+            state.records[state.selectedDateKey] = { status: 'P', ot: cleanHours };
+            showToast(`Added +${cleanHours}h OT`);
+          } else {
+            state.records[state.selectedDateKey] = {
+              status: current.status === 'P' ? 'P' : 'NONE',
+              ot: 0
+            };
+            showToast('OT removed');
+          }
+          saveStorage();
+          renderAll();
+          closeOtModal();
+        }
+
+        document.getElementById('btnMarkPresent').addEventListener('click', () => toggleDayStatus('P'));
+        document.getElementById('btnMarkAbsent').addEventListener('click', () => toggleDayStatus('A'));
+        document.getElementById('btnMarkOt').addEventListener('click', openOtModal);
+        document.getElementById('btnMarkWeekend').addEventListener('click', () => toggleDayStatus('OFF'));
+
+        document.getElementById('closeOtModalBtn').addEventListener('click', closeOtModal);
+        document.querySelectorAll('.ot-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => applyOtHours(Number(btn.getAttribute('data-ot'))));
+        });
+        document.getElementById('saveCustomOtBtn').addEventListener('click', () => {
+          const val = parseFloat(document.getElementById('customOtInput').value);
+          applyOtHours(isNaN(val) ? 0 : val);
+        });
+        document.getElementById('clearOtBtn').addEventListener('click', () => applyOtHours(0));
+
+        // WhatsApp Summary Share
+        document.getElementById('btnWhatsappReport').addEventListener('click', () => {
+          const y = state.viewYear;
+          const m = state.viewMonth;
+          const st = calculateMonthStats(y, m);
+          const cName = (state.settings.companyName || '').trim() || 'Company';
+          const eName = (state.settings.employeeName || '').trim() || 'Employee';
+
+          const lines = [
+            `*${cName} - Attendance Report*`,
+            `Employee: *${eName}*`,
+            `Month: *${MONTHS_FULL[m]} ${y}* (${st.totalMonthWorkingDays} working days)`,
+            `--------------------------`,
+            `Present Days: *${st.presentRegular} / ${st.totalMonthWorkingDays}*`,
+            `Absent Days: *${st.absentDays}*`,
+            `Weekend Off: *${st.weekendOff}* | Sun Worked: *${st.weekendWorked}*`,
+            `Total OT Hours: *${st.totalOtHours}h*`,
+            `--------------------------`,
+            `Fixed Salary: ${formatINR(st.hasAnyActivity ? st.fixedSalary : 0)}`,
+            `Absent Deduction (${st.absentDays}d): -${formatINR(st.absentDeductionTotal)}`,
+            `Weekend Duty Extra (${st.weekendWorked}d): +${formatINR(st.weekendEarned)}`,
+            `Overtime Pay: +${formatINR(st.otEarned)}`,
+            `Attendance Bonus: +${formatINR(st.bonusEarned)} (${st.bonusPill})`,
+            `Advance/Deductions: -${formatINR(st.advanceDeduction)}`,
+            `*Net Payable Salary: ${formatINR(st.netPayable)}*`
+          ];
+          const text = lines.join('\n');
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (e) {}
+
+          const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+          const win = window.open(waUrl, '_blank');
+          if (!win) window.location.href = waUrl;
+          showToast('Summary copied & opening WhatsApp...');
+        });
+
+        // Excel (CSV) Report Download
+        document.getElementById('btnDownloadCsv').addEventListener('click', () => {
+          const y = state.viewYear;
+          const m = state.viewMonth;
+          const st = calculateMonthStats(y, m);
+          const cName = (state.settings.companyName || '').trim() || 'Company';
+          const eName = (state.settings.employeeName || '').trim() || 'Employee';
+
+          const rows = [
+            ['Company', cName],
+            ['Employee', eName],
+            ['Month', `${MONTHS_FULL[m]} ${y}`],
+            ['Month Working Days', st.totalMonthWorkingDays],
+            ['Per-Day Rate (Fixed ÷ 26)', Math.round(st.perDayRate * 100) / 100],
+            [],
+            ['Date', 'Day', 'Status', 'OT Hours']
+          ];
+          for (let d = 1; d <= st.daysInMonth; d++) {
+            const info = getEffectiveDayData(y, m, d);
+            const dayName = DAYS_SHORT[new Date(y, m, d).getDay()];
+            let statusText = 'Not Marked';
+            if (info.status === 'P') {
+              statusText = info.isSunday ? 'Sunday Duty (+Extra)' : 'Present';
+            } else if (info.status === 'A') {
+              statusText = 'Absent';
+            } else if (info.status === 'OFF') {
+              statusText = 'Weekend Off';
+            }
+            rows.push([formatDateKey(y, m, d), dayName, statusText, info.ot]);
+          }
+          rows.push([]);
+          rows.push(['Summary', 'Value']);
+          rows.push(['Present Days', `${st.presentRegular} / ${st.totalMonthWorkingDays}`]);
+          rows.push(['Absent Days', st.absentDays]);
+          rows.push(['Weekend Off', st.weekendOff]);
+          rows.push(['Sunday Worked', st.weekendWorked]);
+          rows.push(['Total OT Hours', st.totalOtHours]);
+          rows.push(['Fixed Monthly Salary', Math.round(st.hasAnyActivity ? st.fixedSalary : 0)]);
+          rows.push(['Absent Deduction', Math.round(st.absentDeductionTotal)]);
+          rows.push(['Weekend Duty Extra', Math.round(st.weekendEarned)]);
+          rows.push(['Overtime Earnings', Math.round(st.otEarned)]);
+          rows.push(['Attendance Bonus', Math.round(st.bonusEarned)]);
+          rows.push(['Advance / Deductions', Math.round(st.advanceDeduction)]);
+          rows.push(['Net Payable Salary', st.netPayable]);
+
+          const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Attendance_${MONTHS_SHORT[m]}_${y}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Excel (CSV) report downloaded!');
+        });
+
+        // Settings Save Handler
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.settings.companyName = document.getElementById('inpCompanyName').value.trim();
+          state.settings.employeeName = document.getElementById('inpWorkerName').value.trim();
+          state.settings.monthlySalary = Math.max(0, parseFloat(document.getElementById('inpMonthlySalary').value) || 0);
+          state.settings.otHourlyRate = Math.max(0, parseFloat(document.getElementById('inpOtHourlyRate').value) || 0);
+          state.settings.bonusEnabled = document.getElementById('inpBonusEnabled').checked;
+          state.settings.attendanceBonus = Math.max(0, parseFloat(document.getElementById('inpAttendanceBonus').value) || 0);
+          state.settings.bonusMaxMiss = Math.max(0, parseInt(document.getElementById('inpBonusMaxMiss').value, 10) || 0);
+
+          const advVal = Math.max(0, parseFloat(document.getElementById('inpAdvanceDeduction').value) || 0);
+          const mKey = formatMonthKey(state.viewYear, state.viewMonth);
+          state.settings.monthlyAdvances[mKey] = advVal;
+          state.settings.advanceDeduction = advVal;
+
+          saveStorage();
+          renderAll();
+          showToast('Settings saved & recalculated!');
+        });
+
+        // Circular Photo Cropper
+        let cropImgObj = null;
+        let cropZoom = 1;
+        let cropOffsetX = 0;
+        let cropOffsetY = 0;
+        let isDraggingCrop = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+
+        function openCropperWithFile(file) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              cropImgObj = img;
+              cropZoom = 1;
+              cropOffsetX = 0;
+              cropOffsetY = 0;
+              document.getElementById('cropZoomSlider').value = '1';
+              document.getElementById('cropZoomLabel').textContent = '1.0x';
+              const modal = document.getElementById('cropModal');
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
+              drawCropCanvas();
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+
+        function drawCropCanvas() {
+          const canvas = document.getElementById('cropCanvas');
+          if (!canvas || !cropImgObj) return;
+          const ctx = canvas.getContext('2d');
+          const size = canvas.width;
+          ctx.clearRect(0, 0, size, size);
+
+          const baseScale = Math.max(size / cropImgObj.width, size / cropImgObj.height);
+          const scale = baseScale * cropZoom;
+          const drawW = cropImgObj.width * scale;
+          const drawH = cropImgObj.height * scale;
+          const x = (size - drawW) / 2 + cropOffsetX;
+          const y = (size - drawH) / 2 + cropOffsetY;
+
+          ctx.drawImage(cropImgObj, x, y, drawW, drawH);
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.beginPath();
+          ctx.rect(0, 0, size, size);
+          ctx.arc(size / 2, size / 2, size * 0.44, 0, Math.PI * 2, true);
+          ctx.fill();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size * 0.44, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function closeCropModal() {
+          const modal = document.getElementById('cropModal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          document.getElementById('dpFileInput').value = '';
+        }
+
+        document.getElementById('dpFileInput').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            openCropperWithFile(e.target.files[0]);
+          }
+        });
+
+        document.getElementById('removeDpBtn').addEventListener('click', () => {
+          state.settings.employeePhoto = '';
+          saveStorage();
+          renderHeader();
+          showToast('Profile photo removed');
+        });
+
+        const cropCanvas = document.getElementById('cropCanvas');
+        cropCanvas.addEventListener('pointerdown', (e) => {
+          isDraggingCrop = true;
+          dragStartX = e.clientX - cropOffsetX;
+          dragStartY = e.clientY - cropOffsetY;
+          cropCanvas.setPointerCapture(e.pointerId);
+        });
+        cropCanvas.addEventListener('pointermove', (e) => {
+          if (!isDraggingCrop) return;
+          cropOffsetX = e.clientX - dragStartX;
+          cropOffsetY = e.clientY - dragStartY;
+          drawCropCanvas();
+        });
+        cropCanvas.addEventListener('pointerup', () => { isDraggingCrop = false; });
+        cropCanvas.addEventListener('pointercancel', () => { isDraggingCrop = false; });
+
+        document.getElementById('cropZoomSlider').addEventListener('input', (e) => {
+          cropZoom = parseFloat(e.target.value) || 1;
+          document.getElementById('cropZoomLabel').textContent = `${cropZoom.toFixed(1)}x`;
+          drawCropCanvas();
+        });
+
+        document.getElementById('saveCropBtn').addEventListener('click', () => {
+          if (!cropImgObj) return;
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = 200;
+          outCanvas.height = 200;
+          const ctx = outCanvas.getContext('2d');
+
+          const srcSize = 240;
+          const radius = srcSize * 0.44;
+          const factor = 200 / (radius * 2);
+
+          const baseScale = Math.max(srcSize / cropImgObj.width, srcSize / cropImgObj.height);
+          const scale = baseScale * cropZoom;
+          const drawW = cropImgObj.width * scale;
+          const drawH = cropImgObj.height * scale;
+          const x = (srcSize - drawW) / 2 + cropOffsetX;
+          const y = (srcSize - drawH) / 2 + cropOffsetY;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(100, 100, 100, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(
+            cropImgObj,
+            (x - (srcSize / 2 - radius)) * factor,
+            (y - (srcSize / 2 - radius)) * factor,
+            drawW * factor,
+            drawH * factor
+          );
+          ctx.restore();
+
+          state.settings.employeePhoto = outCanvas.toDataURL('image/png');
+          saveStorage();
+          renderHeader();
+          closeCropModal();
+          showToast('Profile photo saved!');
+        });
+
+        document.getElementById('cancelCropBtn').addEventListener('click', closeCropModal);
+        document.getElementById('closeCropModalBtn').addEventListener('click', closeCropModal);
+
+        // JSON Backup Export & Restore
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const dataStr = JSON.stringify({ records: state.records, settings: state.settings }, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `attendance_backup_${state.lastAutoDateKey}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup JSON exported');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed.records) state.records = parsed.records;
+              if (parsed.settings) state.settings = Object.assign(getDefaultSettings(), parsed.settings);
+              saveStorage();
+              applyTheme(state.settings.theme);
+              renderAll();
+              populateSettingsForm();
+              showToast('Backup restored successfully!');
+            } catch (err) {
+              showToast('Invalid backup file');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncToCurrentDate(false);
+      });
+    }
+
+    function initAuthObserver() {
+      const gate = document.getElementById('authGateScreen');
+      const checkingBox = document.getElementById('authCheckingBox');
+      const actionBox = document.getElementById('authActionBox');
+
+      if (!firebaseReady || !fbAuth) {
+        checkingBox.classList.add('hidden');
+        actionBox.classList.remove('hidden');
+        showAuthError('<strong>Setup Required:</strong> Add your Firebase Web App Config below (or inside <code>DEFAULT_FIREBASE_CONFIG</code>) to enable 1-Tap Google Sign-In.');
+        return;
+      }
+
+      // Handle mobile WebView redirect result if returning from Google Sign-In
+      getRedirectResult(fbAuth).catch((err) => {
+        if (err && err.message) {
+          showAuthError(`Google Sign-In Error: ${err.message}`);
+        }
+      });
+
+      onAuthStateChanged(fbAuth, async (user) => {
+        if (user) {
+          state.user = user;
+          loadLocalUserCache(user.uid);
+          gate.classList.add('hidden');
+          renderAll();
+          await pullFromCloudFirestore(false);
+        } else {
+          state.user = null;
+          checkingBox.classList.add('hidden');
+          actionBox.classList.remove('hidden');
+          gate.classList.remove('hidden');
+        }
+      });
+    }
+
+    window.onload = function () {
+      applyTheme(state.settings.theme);
+      initAntiPullToRefresh();
+      initEvents();
+      refreshLucideIcons();
+      syncToCurrentDate(true);
+      initAuthObserver();
+      setInterval(() => syncToCurrentDate(false), 60000);
+    };
+  </script>
+</body>
+</html>
