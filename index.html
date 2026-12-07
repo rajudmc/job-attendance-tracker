@@ -21,7 +21,7 @@
     };
   </script>
 
-  <!-- Google Font: Inter & Lucide Icons -->
+  <!-- Google Font: Inter, Lucide Icons & jsPDF -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -50,7 +50,7 @@
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 0.5rem;
+      padding-bottom: 0.75rem;
     }
 
     #appScrollContainer::-webkit-scrollbar {
@@ -84,8 +84,26 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    @keyframes slideInFromRight {
+      from { opacity: 0.35; transform: translateX(36px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInFromLeft {
+      from { opacity: 0.35; transform: translateX(-36px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
     .animate-view {
       animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+
+    .swipe-slide-next {
+      animation: slideInFromRight 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .swipe-slide-prev {
+      animation: slideInFromLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
@@ -108,7 +126,7 @@
         </div>
       </div>
 
-      <!-- Right: Compact Theme Toggle + 2026 Yearly Calendar Card Button -->
+      <!-- Right: Compact Theme Toggle + Yearly Calendar Card Button -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="themeToggleBtn" aria-label="Toggle Theme" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#131926] border border-slate-200 dark:border-slate-800 text-amber-500 dark:text-amber-400 flex items-center justify-center active:scale-95 transition">
           <span id="themeIconWrap"><i data-lucide="sun" class="w-3.5 h-3.5"></i></span>
@@ -126,12 +144,12 @@
        2. MAIN SCROLLABLE CONTENT AREA
   ========================================================= -->
   <div id="appScrollContainer">
-    <main class="max-w-lg mx-auto px-2.5 py-1.5 space-y-1.5">
+    <main class="max-w-lg mx-auto px-2.5 py-1.5 space-y-2">
 
       <!-- =======================================================
-           TAB 1: CALENDAR VIEW (SINGLE-SCREEN NO-SCROLL LAYOUT)
+           TAB 1: CALENDAR VIEW (SWIPEABLE + HOLIDAY LIST)
       ======================================================= -->
-      <section id="tabCalendar" class="space-y-1.5 animate-view">
+      <section id="tabCalendar" class="space-y-1.5 animate-view touch-pan-y">
         <!-- Compact Month Switcher Card -->
         <div class="bg-white dark:bg-[#131926] rounded-xl border border-slate-200 dark:border-slate-800/90 px-2 py-1.5 flex items-center justify-between gap-2 shadow-xs">
           <button type="button" id="prevMonthBtn" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#1b2232] text-slate-700 dark:text-slate-200 flex items-center justify-center active:scale-90 transition">
@@ -164,7 +182,7 @@
             </div>
           </div>
 
-          <!-- 4 Sleek Compact Action Buttons -->
+          <!-- 4 Sleek Compact Action Buttons (Decoupled Mode Selection) -->
           <div class="grid grid-cols-4 gap-1">
             <button type="button" id="btnActionPresent" class="action-sq-btn py-1.5 px-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center gap-1 shadow-xs">
               <i data-lucide="check" class="w-3 h-3 stroke-[2.75]"></i>
@@ -187,8 +205,8 @@
           </div>
         </div>
 
-        <!-- BOTTOM: Compact Calendar Grid Card -->
-        <div class="bg-white dark:bg-[#131926] rounded-xl border border-slate-200 dark:border-slate-800/90 p-2 shadow-xs space-y-1">
+        <!-- MIDDLE: Compact Swipeable Calendar Grid Card -->
+        <div id="calendarSwipeArea" class="bg-white dark:bg-[#131926] rounded-xl border border-slate-200 dark:border-slate-800/90 p-2 shadow-xs space-y-1 touch-pan-y overflow-hidden">
           <!-- Weekday Headers -->
           <div class="grid grid-cols-7 gap-1 text-center text-[8px] font-extrabold uppercase tracking-wider text-slate-400">
             <span class="text-rose-500">Sun</span>
@@ -208,8 +226,24 @@
             <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>Present</span>
             <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>+OT</span>
             <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Absent</span>
-            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>OFF</span>
+            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>Holiday</span>
+            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-400/50"></span>OFF</span>
           </div>
+        </div>
+
+        <!-- BOTTOM: Month-Wise Company Holidays Card -->
+        <div class="bg-white dark:bg-[#131926] rounded-xl border border-purple-500/25 dark:border-purple-500/30 p-2.5 shadow-xs space-y-2">
+          <div class="flex items-center justify-between border-b border-purple-500/15 dark:border-purple-500/20 pb-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-md bg-gradient-to-br from-purple-500/20 to-fuchsia-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-3 h-3"></i>
+              </span>
+              <h3 id="kaHolidayHeaderTitle" class="text-[11px] font-extrabold text-slate-900 dark:text-white">Company Holidays — Dec</h3>
+            </div>
+            <span id="kaHolidayCountBadge" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-600/15 to-fuchsia-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/25 text-[9px] font-extrabold">1 Holiday</span>
+          </div>
+
+          <div id="kaHolidayListContainer" class="space-y-1.5"></div>
         </div>
       </section>
 
@@ -351,7 +385,7 @@
 
           <div class="flex items-center justify-between text-xs font-bold py-1">
             <span id="bdBonusLabel" class="text-slate-600 dark:text-slate-300">(+) Attendance Bonus</span>
-            <span id="bdBonusPay" class="font-extrabold text-emerald-500">+₹0</span>
+            <span id="bdBonusPay" class="font-extrabold text-amber-500">Pending</span>
           </div>
 
           <div class="flex items-center justify-between text-xs font-bold py-1">
@@ -365,7 +399,7 @@
           </div>
         </div>
 
-        <!-- Share on WhatsApp -->
+        <!-- Share on WhatsApp (Downloads PDF + Opens WhatsApp) -->
         <button type="button" id="btnShareWhatsapp" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md active:scale-98 transition">
           <i data-lucide="share-2" class="w-4 h-4"></i>
           <span>Share Monthly Summary on WhatsApp</span>
@@ -575,8 +609,60 @@
       const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+      // Genuine Company-Closed Holidays (0-indexed months)
+      const COMPANY_HOLIDAYS = {
+        0: [
+          { day: 1, name: "New Year's Day", type: "Company Holiday" },
+          { day: 15, name: "Makara Sankranti", type: "Festival Holiday" },
+          { day: 26, name: "Republic Day", type: "National Holiday" }
+        ],
+        1: [],
+        2: [
+          { day: 19, name: "Ugadi Festival", type: "Festival Holiday" },
+          { day: 21, name: "Id-ul-Fitr (Ramzan)", type: "Festival Holiday" }
+        ],
+        3: [
+          { day: 14, name: "Dr. B.R. Ambedkar Jayanti", type: "Company Holiday" }
+        ],
+        4: [
+          { day: 1, name: "May Day / Labour Day", type: "Company Holiday" }
+        ],
+        5: [],
+        6: [],
+        7: [
+          { day: 15, name: "Independence Day", type: "National Holiday" }
+        ],
+        8: [
+          { day: 14, name: "Ganesh Chaturthi", type: "Festival Holiday" }
+        ],
+        9: [
+          { day: 2, name: "Gandhi Jayanti", type: "National Holiday" },
+          { day: 20, name: "Ayudha Puja / Mahanavami", type: "Festival Holiday" },
+          { day: 21, name: "Vijayadashami (Dasara)", type: "Festival Holiday" }
+        ],
+        10: [
+          { day: 1, name: "Karnataka Rajyotsava", type: "Company Holiday" },
+          { day: 8, name: "Deepavali (Naraka Chaturdashi)", type: "Festival Holiday" },
+          { day: 10, name: "Deepavali (Balipadyami)", type: "Festival Holiday" }
+        ],
+        11: [
+          { day: 25, name: "Christmas Day", type: "Festival Holiday" }
+        ]
+      };
+
+      function getCompanyHolidayForDate(month, day) {
+        const list = COMPANY_HOLIDAYS[month] || [];
+        return list.find((h) => h.day === day) || null;
+      }
+
       const today = new Date();
       let state = {
+        activeTab: "calendar",
+        theme: "dark",
+        viewYear: today.getFullYear(),
+        viewMonth: today.getMonth(),
+        selectedDateKey: formatDateKey(today.getFullYear(), today.getMonth(), today.getDate()),
+        paintMode: null,
         profile: {
           name: "",
           companyName: "",
@@ -588,24 +674,17 @@
           weeklyOff: 0,
           photoDataUrl: ""
         },
-        records: {},
-        theme: "dark",
-        activeTab: "calendar",
-        viewYear: today.getFullYear(),
-        viewMonth: today.getMonth(),
-        selectedDateKey: formatDateKey(today.getFullYear(), today.getMonth(), today.getDate()),
-        paintMode: null
+        records: {}
       };
 
       function loadFromStorage() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed.profile) state.profile = { ...state.profile, ...parsed.profile };
-            if (parsed.records) state.records = parsed.records;
-            if (parsed.theme) state.theme = parsed.theme;
-          }
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed.profile) state.profile = { ...state.profile, ...parsed.profile };
+          if (parsed.records) state.records = parsed.records;
+          if (parsed.theme === "light" || parsed.theme === "dark") state.theme = parsed.theme;
         } catch (err) {
           console.error("Failed to read storage:", err);
         }
@@ -653,7 +732,6 @@
         function step(now) {
           const elapsed = now - startTime;
           const progress = Math.min(1, elapsed / duration);
-          // Ease-out cubic for smooth deceleration
           const eased = 1 - Math.pow(1 - progress, 3);
           const current = Math.round(finalVal * eased);
           el.textContent = formatINR(current);
@@ -711,11 +789,17 @@
         let totalOtHours = 0;
         let absentDays = 0;
         let offDays = 0;
+        let calendarWorkingDays = 0;
 
         for (let d = 1; d <= daysInMonth; d++) {
           const key = formatDateKey(year, month, d);
           const rec = state.records[key];
           const dow = new Date(year, month, d).getDay();
+          const isWeeklyOff = (weeklyOffDay >= 0 && dow === weeklyOffDay);
+
+          if (!isWeeklyOff) {
+            calendarWorkingDays++;
+          }
 
           if (rec && (rec.status || (Number(rec.otHours) || 0) > 0)) {
             if (rec.status === "present") {
@@ -724,7 +808,7 @@
               absentDays++;
             } else if (rec.status === "off") {
               offDays++;
-            } else if (weeklyOffDay >= 0 && dow === weeklyOffDay) {
+            } else if (isWeeklyOff) {
               offDays++;
             }
 
@@ -732,7 +816,7 @@
               otDays++;
               totalOtHours += Number(rec.otHours) || 0;
             }
-          } else if (weeklyOffDay >= 0 && dow === weeklyOffDay) {
+          } else if (isWeeklyOff) {
             offDays++;
           }
         }
@@ -740,16 +824,23 @@
         const perDayRate = monthlySalary / workingDaysTarget;
         const basePay = presentDays * perDayRate;
         const otPay = totalOtHours * otRate;
-        const earnedBonus = (presentDays > 0 && absentDays === 0) ? bonusAmount : 0;
+
+        // Strict Attendance Bonus: unlocks ONLY when all actual working days of the month (excluding Sunday/Weekly Off, e.g., 25/26/27d) are completed with 0 Absent
+        const actualRequiredWorkingDays = Math.max(1, calendarWorkingDays);
+        const isBonusUnlocked = (absentDays === 0 && presentDays >= actualRequiredWorkingDays);
+        const earnedBonus = isBonusUnlocked ? bonusAmount : 0;
+
         const absentDeduction = absentDays * perDayRate;
         const netSalary = Math.max(0, basePay + otPay + earnedBonus);
 
         return {
           daysInMonth,
           workingDaysTarget,
+          actualRequiredWorkingDays,
           perDayRate,
           otRate,
           bonusAmount,
+          isBonusUnlocked,
           presentDays,
           otDays,
           totalOtHours,
@@ -826,6 +917,7 @@
         const rec = state.records[state.selectedDateKey];
         const weeklyOffDay = Number(state.profile.weeklyOff !== undefined ? state.profile.weeklyOff : 0);
         const isDefaultWeeklyOff = weeklyOffDay >= 0 && dow === weeklyOffDay;
+        const companyHoliday = getCompanyHolidayForDate(parsed.month, parsed.day);
 
         const badgeMain = document.getElementById("badgeMainStatus");
         const badgeOt = document.getElementById("badgeOtPill");
@@ -845,7 +937,21 @@
             badgeOt.textContent = `+${rec.otHours}h OT`;
             badgeOt.classList.remove("hidden");
           }
-        } else if ((rec && rec.status === "off") || isDefaultWeeklyOff) {
+        } else if (rec && rec.status === "off") {
+          badgeMain.textContent = "OFF / Holiday";
+          badgeMain.className = "text-[10px] font-extrabold text-slate-400";
+          if ((Number(rec.otHours) || 0) > 0) {
+            badgeOt.textContent = `+${rec.otHours}h OT`;
+            badgeOt.classList.remove("hidden");
+          }
+        } else if (companyHoliday) {
+          badgeMain.textContent = `★ ${companyHoliday.name}`;
+          badgeMain.className = "text-[10px] font-extrabold text-purple-500 dark:text-purple-400";
+          if (rec && (Number(rec.otHours) || 0) > 0) {
+            badgeOt.textContent = `+${rec.otHours}h OT`;
+            badgeOt.classList.remove("hidden");
+          }
+        } else if (isDefaultWeeklyOff) {
           badgeMain.textContent = "OFF / Holiday";
           badgeMain.className = "text-[10px] font-extrabold text-slate-400";
           if (rec && (Number(rec.otHours) || 0) > 0) {
@@ -861,6 +967,40 @@
           badgeMain.textContent = "Unmarked";
           badgeMain.className = "text-[10px] font-extrabold text-slate-400";
         }
+      }
+
+      function renderKarnatakaHolidaysForMonth(year, month) {
+        const titleEl = document.getElementById("kaHolidayHeaderTitle");
+        const countEl = document.getElementById("kaHolidayCountBadge");
+        const listEl = document.getElementById("kaHolidayListContainer");
+        if (!titleEl || !countEl || !listEl) return;
+
+        titleEl.textContent = `Company Holidays — ${MONTHS_SHORT[month]} ${year}`;
+        const holidays = COMPANY_HOLIDAYS[month] || [];
+        countEl.textContent = holidays.length === 1 ? "1 Holiday" : `${holidays.length} Holidays`;
+
+        if (holidays.length === 0) {
+          listEl.innerHTML = `
+            <div class="py-2 px-2.5 rounded-lg bg-purple-500/5 dark:bg-purple-500/10 border border-purple-500/15 text-center text-[11px] font-semibold text-slate-400">
+              No scheduled company holiday in ${MONTHS_FULL[month]}.
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = holidays.map((h) => {
+          const dow = new Date(year, month, h.day).getDay();
+          const dayStr = `${String(h.day).padStart(2, "0")} ${MONTHS_SHORT[month]} (${DAYS_SHORT[dow]})`;
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-500/10 via-fuchsia-500/10 to-amber-500/10 dark:from-purple-500/15 dark:via-fuchsia-500/15 dark:to-amber-500/10 border border-purple-500/25">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-1.5 py-0.5 rounded bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white text-[9px] font-extrabold shrink-0 shadow-2xs">${dayStr}</span>
+                <span class="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 truncate">${h.name}</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[8px] font-extrabold shrink-0">${h.type}</span>
+            </div>
+          `;
+        }).join("");
       }
 
       function renderCalendar() {
@@ -887,12 +1027,18 @@
           const rec = state.records[key];
           const dow = new Date(y, m, d).getDay();
           const isDefaultOff = weeklyOffDay >= 0 && dow === weeklyOffDay;
+          const companyHoliday = getCompanyHolidayForDate(m, d);
           const isSelected = key === state.selectedDateKey;
           const isToday = key === todayKey;
 
           let bgClass = "bg-slate-50 dark:bg-[#192030] text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-800";
           let subTag = "";
           let subTagClass = "text-[7px] font-black leading-none mt-0.5 opacity-95";
+          let festivalDotHtml = "";
+
+          if (companyHoliday) {
+            festivalDotHtml = `<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-fuchsia-400 ring-1 ring-white/80 dark:ring-slate-900"></span>`;
+          }
 
           if (rec && rec.status === "present") {
             bgClass = "bg-blue-600 text-white border border-blue-500 shadow-xs";
@@ -905,17 +1051,27 @@
           } else if (rec && rec.status === "absent") {
             bgClass = "bg-rose-600 text-white border border-rose-500 shadow-xs";
             subTag = (Number(rec.otHours) || 0) > 0 ? `A +${rec.otHours}h` : "A";
-          } else if ((rec && rec.status === "off") || isDefaultOff) {
-            if (isDefaultOff) {
-              bgClass = "bg-rose-500/10 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/25";
-            } else {
-              bgClass = "bg-slate-200/80 dark:bg-[#1e2638] text-slate-500 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700/70";
+          } else if (rec && rec.status === "off") {
+            bgClass = "bg-slate-200/80 dark:bg-[#1e2638] text-slate-500 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700/70";
+            subTag = (Number(rec.otHours) || 0) > 0 ? `+${rec.otHours}h` : "OFF";
+            if ((Number(rec.otHours) || 0) > 0) {
+              subTagClass = "text-[7px] font-black leading-none mt-0.5 text-emerald-500";
             }
+          } else if (companyHoliday) {
+            // Festival Holiday distinctive highlight on the Calendar date cell (without HOL text)
+            bgClass = "bg-gradient-to-br from-purple-500/20 via-fuchsia-500/20 to-amber-500/15 dark:from-purple-600/30 dark:via-fuchsia-600/25 dark:to-amber-500/20 text-purple-800 dark:text-purple-200 border border-purple-500/45 shadow-2xs";
+            if (rec && (Number(rec.otHours) || 0) > 0) {
+              subTag = `+${rec.otHours}h`;
+              subTagClass = "text-[7px] font-black leading-none mt-0.5 text-emerald-500";
+            }
+          } else if (isDefaultOff) {
+            bgClass = "bg-rose-500/10 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/25";
             subTag = (rec && (Number(rec.otHours) || 0) > 0) ? `+${rec.otHours}h` : "OFF";
             if (rec && (Number(rec.otHours) || 0) > 0) {
               subTagClass = "text-[7px] font-black leading-none mt-0.5 text-emerald-500";
             }
           } else if (rec && (Number(rec.otHours) || 0) > 0) {
+            // OT Only: keeps neutral date background and shows standalone green +Xh text
             subTag = `+${rec.otHours}h`;
             subTagClass = "text-[7px] font-black leading-none mt-0.5 text-emerald-500";
           }
@@ -928,6 +1084,7 @@
           btn.type = "button";
           btn.className = `cal-cell relative rounded-lg flex flex-col items-center justify-center p-0.5 ${bgClass} ${ringClass}`;
           btn.innerHTML = `
+            ${festivalDotHtml}
             <span class="text-[11px] font-extrabold leading-none">${d}</span>
             ${subTag ? `<span class="${subTagClass}">${subTag}</span>` : ""}
           `;
@@ -938,6 +1095,7 @@
 
         updateSelectedDateBanner();
         updateActionButtonsVisual();
+        renderKarnatakaHolidaysForMonth(y, m);
       }
 
       let lastTapDateKey = null;
@@ -1175,8 +1333,16 @@
         document.getElementById("bdOtLabel").textContent = `(+) Overtime Pay (${s.totalOtHours}h × ${formatINR(s.otRate)})`;
         document.getElementById("bdOtPay").textContent = `+${formatINR(s.otPay)}`;
 
-        document.getElementById("bdBonusLabel").textContent = `(+) Attendance Bonus`;
-        document.getElementById("bdBonusPay").textContent = `+${formatINR(s.earnedBonus)}`;
+        // Attendance Bonus displays Pending until all actual working days of that month (excluding Sundays) are completed with 0 Absent
+        document.getElementById("bdBonusLabel").textContent = `(+) Attendance Bonus (${s.presentDays}/${s.actualRequiredWorkingDays}d)`;
+        const bonusPayEl = document.getElementById("bdBonusPay");
+        if (s.isBonusUnlocked) {
+          bonusPayEl.textContent = `+${formatINR(s.earnedBonus)}`;
+          bonusPayEl.className = "font-extrabold text-emerald-500";
+        } else {
+          bonusPayEl.textContent = "Pending";
+          bonusPayEl.className = "font-extrabold text-amber-500";
+        }
 
         document.getElementById("bdAbsentLabel").textContent = `(-) Absent Deduction (${s.absentDays}d × ${formatINR(s.perDayRate)})`;
         document.getElementById("bdAbsentPay").textContent = `-${formatINR(s.absentDeduction)}`;
@@ -1279,45 +1445,108 @@
         if (tabName === "yearly") renderYearlyCards(true);
         if (tabName === "analysis") renderAnalysis(true);
         if (tabName === "settings") populateSettingsForm();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function triggerCalendarSlideAnim(direction) {
+        const grid = document.getElementById("calendarDaysGrid");
+        const label = document.getElementById("calMonthYearLabel");
+        if (!grid) return;
+        grid.classList.remove("swipe-slide-next", "swipe-slide-prev");
+        if (label) label.classList.remove("swipe-slide-next", "swipe-slide-prev");
+        void grid.offsetWidth;
+        const cls = direction === "next" ? "swipe-slide-next" : "swipe-slide-prev";
+        grid.classList.add(cls);
+        if (label) label.classList.add(cls);
+      }
+
+      function goToPreviousMonth(animate = false) {
+        state.viewMonth--;
+        if (state.viewMonth < 0) {
+          state.viewMonth = 11;
+          state.viewYear--;
+        }
+        state.selectedDateKey = formatDateKey(state.viewYear, state.viewMonth, 1);
+        renderCalendar();
         renderHeader();
+        if (animate) triggerCalendarSlideAnim("prev");
+      }
+
+      function goToNextMonth(animate = false) {
+        state.viewMonth++;
+        if (state.viewMonth > 11) {
+          state.viewMonth = 0;
+          state.viewYear++;
+        }
+        state.selectedDateKey = formatDateKey(state.viewYear, state.viewMonth, 1);
+        renderCalendar();
+        renderHeader();
+        if (animate) triggerCalendarSlideAnim("next");
       }
 
       function bindEvents() {
-        document.getElementById("themeToggleBtn").addEventListener("click", () => {
-          state.theme = state.theme === "dark" ? "light" : "dark";
-          saveToStorage();
-          applyTheme();
-        });
-
-        document.getElementById("headerTitleArea").addEventListener("click", () => switchTab("settings"));
-        document.getElementById("headerProfileBtn").addEventListener("click", () => switchTab("settings"));
-        document.getElementById("btnOpenYearlyCards").addEventListener("click", () => switchTab("yearly"));
-
         document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
         });
 
-        document.getElementById("prevMonthBtn").addEventListener("click", () => {
-          state.viewMonth--;
-          if (state.viewMonth < 0) {
-            state.viewMonth = 11;
-            state.viewYear--;
-          }
-          state.selectedDateKey = formatDateKey(state.viewYear, state.viewMonth, 1);
-          renderCalendar();
-          renderHeader();
+        document.getElementById("btnOpenYearlyCards").addEventListener("click", () => switchTab("yearly"));
+        document.getElementById("headerProfileBtn").addEventListener("click", () => switchTab("settings"));
+        document.getElementById("headerTitleArea").addEventListener("click", () => switchTab("settings"));
+
+        document.getElementById("themeToggleBtn").addEventListener("click", () => {
+          state.theme = state.theme === "dark" ? "light" : "dark";
+          applyTheme();
+          saveToStorage();
         });
 
-        document.getElementById("nextMonthBtn").addEventListener("click", () => {
-          state.viewMonth++;
-          if (state.viewMonth > 11) {
-            state.viewMonth = 0;
-            state.viewYear++;
+        document.getElementById("prevMonthBtn").addEventListener("click", () => goToPreviousMonth(true));
+        document.getElementById("nextMonthBtn").addEventListener("click", () => goToNextMonth(true));
+
+        // Butter-Smooth Left / Right Touch Swipe anywhere on the entire Calendar Screen
+        const swipeArea = document.getElementById("tabCalendar");
+        const calGridEl = document.getElementById("calendarDaysGrid");
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let isHorizontalSwipe = false;
+
+        swipeArea.addEventListener("touchstart", (e) => {
+          if (e.touches && e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            isHorizontalSwipe = false;
+            if (calGridEl) calGridEl.style.transition = "none";
           }
-          state.selectedDateKey = formatDateKey(state.viewYear, state.viewMonth, 1);
-          renderCalendar();
-          renderHeader();
-        });
+        }, { passive: true });
+
+        swipeArea.addEventListener("touchmove", (e) => {
+          if (!e.touches || e.touches.length !== 1 || !calGridEl) return;
+          const dx = e.touches[0].clientX - touchStartX;
+          const dy = e.touches[0].clientY - touchStartY;
+          if (!isHorizontalSwipe && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            isHorizontalSwipe = true;
+          }
+          if (isHorizontalSwipe) {
+            const dampened = Math.max(-55, Math.min(55, dx * 0.45));
+            calGridEl.style.transform = `translateX(${dampened}px)`;
+          }
+        }, { passive: true });
+
+        swipeArea.addEventListener("touchend", (e) => {
+          if (calGridEl) {
+            calGridEl.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
+            calGridEl.style.transform = "translateX(0px)";
+          }
+          if (!e.changedTouches || e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            if (dx < 0) {
+              goToNextMonth(true);
+            } else {
+              goToPreviousMonth(true);
+            }
+          }
+        }, { passive: true });
 
         document.getElementById("jumpTodayBtn").addEventListener("click", () => {
           state.viewYear = today.getFullYear();
@@ -1353,6 +1582,7 @@
           if (e.target.id === "otModal") closeOtModal();
         });
 
+        // Unselect active mode when tapping outside blank space
         document.addEventListener("click", (e) => {
           if (!state.paintMode) return;
           const isInsideKeepArea = e.target.closest("#btnActionPresent, #btnActionAbsent, #btnActionOt, #btnActionOff, #calendarDaysGrid, #otModal");
@@ -1422,6 +1652,7 @@
           const roleText = p.role || "-";
 
           const fmtRs = (num) => "Rs. " + Math.round(Number(num) || 0).toLocaleString("en-IN");
+          const bonusStatusText = s.isBonusUnlocked ? fmtRs(s.earnedBonus) : "Pending";
 
           if (window.jspdf && window.jspdf.jsPDF) {
             try {
@@ -1486,7 +1717,7 @@
               const salRows = [
                 [`Base Earned Pay (${s.presentDays}d)`, fmtRs(s.basePay), [15, 23, 42]],
                 [`(+) Overtime Pay (${s.totalOtHours}h)`, `+ ${fmtRs(s.otPay)}`, [5, 150, 105]],
-                [`(+) Attendance Bonus`, `+ ${fmtRs(s.earnedBonus)}`, [5, 150, 105]],
+                [`(+) Attendance Bonus`, s.isBonusUnlocked ? `+ ${fmtRs(s.earnedBonus)}` : "Pending", s.isBonusUnlocked ? [5, 150, 105] : [217, 119, 6]],
                 [`(-) Absent Deduction (${s.absentDays}d)`, `- ${fmtRs(s.absentDeduction)}`, [225, 29, 72]]
               ];
 
@@ -1540,7 +1771,7 @@
             `━━━━━━━━━━━━━━━━━━━━\n` +
             `💵 *Base Earned:* ${formatINR(s.basePay)}\n` +
             `➕ *OT Pay:* ${formatINR(s.otPay)}\n` +
-            `🎁 *Bonus:* ${formatINR(s.earnedBonus)}\n` +
+            `🎁 *Bonus:* ${s.isBonusUnlocked ? formatINR(s.earnedBonus) : "Pending"}\n` +
             `💰 *NET PAYABLE:* *${formatINR(s.netSalary)}*\n` +
             `━━━━━━━━━━━━━━━━━━━━\n` +
             `📄 _(PDF Slip saved to device)_`;
