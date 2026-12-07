@@ -637,6 +637,37 @@
         return "₹" + val.toLocaleString("en-IN");
       }
 
+      function animateCurrencyCount(el, targetAmount, duration = 700) {
+        if (!el) return;
+        const finalVal = Math.max(0, Math.round(Number(targetAmount) || 0));
+        if (el._countAnimFrame) {
+          cancelAnimationFrame(el._countAnimFrame);
+        }
+        if (finalVal === 0) {
+          el.textContent = formatINR(0);
+          return;
+        }
+        const startTime = performance.now();
+        el.textContent = formatINR(0);
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          // Ease-out cubic for smooth deceleration
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(finalVal * eased);
+          el.textContent = formatINR(current);
+          if (progress < 1) {
+            el._countAnimFrame = requestAnimationFrame(step);
+          } else {
+            el.textContent = formatINR(finalVal);
+            el._countAnimFrame = null;
+          }
+        }
+
+        el._countAnimFrame = requestAnimationFrame(step);
+      }
+
       function showToast(msg) {
         const box = document.getElementById("toastBox");
         if (!box) return;
@@ -686,17 +717,20 @@
           const rec = state.records[key];
           const dow = new Date(year, month, d).getDay();
 
-          if (rec && rec.status) {
+          if (rec && (rec.status || (Number(rec.otHours) || 0) > 0)) {
             if (rec.status === "present") {
               presentDays++;
-              if ((Number(rec.otHours) || 0) > 0) {
-                otDays++;
-                totalOtHours += Number(rec.otHours) || 0;
-              }
             } else if (rec.status === "absent") {
               absentDays++;
             } else if (rec.status === "off") {
               offDays++;
+            } else if (weeklyOffDay >= 0 && dow === weeklyOffDay) {
+              offDays++;
+            }
+
+            if ((Number(rec.otHours) || 0) > 0) {
+              otDays++;
+              totalOtHours += Number(rec.otHours) || 0;
             }
           } else if (weeklyOffDay >= 0 && dow === weeklyOffDay) {
             offDays++;
@@ -704,55 +738,51 @@
         }
 
         const perDayRate = monthlySalary / workingDaysTarget;
-        const baseEarnedPay = presentDays >= workingDaysTarget
-          ? monthlySalary
-          : presentDays * perDayRate;
-
+        const basePay = presentDays * perDayRate;
         const otPay = totalOtHours * otRate;
-        const earnedBonus = (presentDays >= workingDaysTarget && absentDays === 0) ? bonusAmount : 0;
+        const earnedBonus = (presentDays > 0 && absentDays === 0) ? bonusAmount : 0;
         const absentDeduction = absentDays * perDayRate;
-        const netPay = Math.max(0, baseEarnedPay + otPay + earnedBonus - absentDeduction);
+        const netSalary = Math.max(0, basePay + otPay + earnedBonus);
 
         return {
           daysInMonth,
+          workingDaysTarget,
+          perDayRate,
+          otRate,
+          bonusAmount,
           presentDays,
           otDays,
           totalOtHours,
           absentDays,
           offDays,
-          monthlySalary,
-          workingDaysTarget,
-          perDayRate,
-          baseEarnedPay,
-          otRate,
+          basePay,
           otPay,
           earnedBonus,
           absentDeduction,
-          netPay
+          netSalary
         };
       }
 
       function renderHeader() {
-        const p = state.profile || {};
-        const compName = (p.companyName || "").trim() || "Company Name";
-        const empName = (p.name || "").trim();
-        const roleName = (p.role || "").trim();
-
-        document.getElementById("headerCompanyName").textContent = compName;
-        if (empName && roleName) {
-          document.getElementById("headerWorkerNameRole").textContent = `${empName} • ${roleName}`;
-        } else if (empName) {
-          document.getElementById("headerWorkerNameRole").textContent = empName;
-        } else if (roleName) {
-          document.getElementById("headerWorkerNameRole").textContent = roleName;
-        } else {
-          document.getElementById("headerWorkerNameRole").textContent = "Tap to set profile";
-        }
-
-        document.getElementById("headerYearBadgeText").textContent = state.viewYear;
-
+        const p = state.profile;
+        const compEl = document.getElementById("headerCompanyName");
+        const roleEl = document.getElementById("headerWorkerNameRole");
         const dpImg = document.getElementById("headerDpImg");
         const dpInit = document.getElementById("headerDpInitials");
+        const yrBadge = document.getElementById("headerYearBadgeText");
+
+        compEl.textContent = p.companyName && p.companyName.trim() ? p.companyName.trim() : "Company Name";
+
+        const wName = p.name && p.name.trim() ? p.name.trim() : "";
+        const wRole = p.role && p.role.trim() ? p.role.trim() : "";
+        if (wName && wRole) {
+          roleEl.textContent = `${wName} • ${wRole}`;
+        } else if (wName) {
+          roleEl.textContent = wName;
+        } else {
+          roleEl.textContent = "Tap to set profile";
+        }
+
         if (p.photoDataUrl) {
           dpImg.src = p.photoDataUrl;
           dpImg.classList.remove("hidden");
@@ -760,48 +790,45 @@
         } else {
           dpImg.classList.add("hidden");
           dpInit.classList.remove("hidden");
-          const initials = (empName || "ME")
-            .split(" ")
-            .filter(Boolean)
-            .slice(0, 2)
-            .map(w => w[0].toUpperCase())
-            .join("") || "ME";
-          dpInit.textContent = initials;
+          const parts = (wName || "ME").split(/\s+/);
+          dpInit.textContent = parts.length > 1
+            ? (parts[0][0] + parts[1][0]).toUpperCase()
+            : (wName || "ME").slice(0, 2).toUpperCase();
         }
+
+        if (yrBadge) yrBadge.textContent = String(state.viewYear);
       }
 
-      function renderPaintModeButtons() {
-        const modes = [
-          { id: "btnActionPresent", mode: "present" },
-          { id: "btnActionAbsent", mode: "absent" },
-          { id: "btnActionOt", mode: "ot" },
-          { id: "btnActionOff", mode: "off" }
-        ];
+      function updateActionButtonsVisual() {
+        const map = {
+          present: document.getElementById("btnActionPresent"),
+          absent: document.getElementById("btnActionAbsent"),
+          ot: document.getElementById("btnActionOt"),
+          off: document.getElementById("btnActionOff")
+        };
 
-        modes.forEach(item => {
-          const btn = document.getElementById(item.id);
+        Object.entries(map).forEach(([mode, btn]) => {
           if (!btn) return;
-          if (state.paintMode === item.mode) {
-            btn.classList.add("ring-2", "ring-amber-400", "scale-[1.03]");
+          if (state.paintMode === mode) {
+            btn.classList.add("ring-2", "ring-offset-1", "ring-amber-400", "dark:ring-offset-[#131926]", "scale-[1.02]");
           } else {
-            btn.classList.remove("ring-2", "ring-amber-400", "scale-[1.03]");
+            btn.classList.remove("ring-2", "ring-offset-1", "ring-amber-400", "dark:ring-offset-[#131926]", "scale-[1.02]");
           }
         });
       }
 
-      function renderSelectedDateCard() {
+      function updateSelectedDateBanner() {
         const parsed = parseDateKey(state.selectedDateKey);
-        const dayName = DAYS_SHORT[parsed.dateObj.getDay()];
-        document.getElementById("selectedDateDisplay").textContent =
-          `${parsed.day} ${MONTHS_FULL[parsed.month]} ${parsed.year} (${dayName})`;
+        const dow = parsed.dateObj.getDay();
+        const label = `${parsed.day} ${MONTHS_FULL[parsed.month]} ${parsed.year} (${DAYS_SHORT[dow]})`;
+        document.getElementById("selectedDateDisplay").textContent = label;
 
         const rec = state.records[state.selectedDateKey];
         const weeklyOffDay = Number(state.profile.weeklyOff !== undefined ? state.profile.weeklyOff : 0);
-        const isDefaultWeeklyOff = (!rec || !rec.status) && (weeklyOffDay >= 0 && parsed.dateObj.getDay() === weeklyOffDay);
+        const isDefaultWeeklyOff = weeklyOffDay >= 0 && dow === weeklyOffDay;
 
         const badgeMain = document.getElementById("badgeMainStatus");
         const badgeOt = document.getElementById("badgeOtPill");
-
         badgeOt.classList.add("hidden");
 
         if (rec && rec.status === "present") {
@@ -814,9 +841,22 @@
         } else if (rec && rec.status === "absent") {
           badgeMain.textContent = "Absent";
           badgeMain.className = "text-[10px] font-extrabold text-rose-500";
+          if ((Number(rec.otHours) || 0) > 0) {
+            badgeOt.textContent = `+${rec.otHours}h OT`;
+            badgeOt.classList.remove("hidden");
+          }
         } else if ((rec && rec.status === "off") || isDefaultWeeklyOff) {
           badgeMain.textContent = "OFF / Holiday";
           badgeMain.className = "text-[10px] font-extrabold text-slate-400";
+          if (rec && (Number(rec.otHours) || 0) > 0) {
+            badgeOt.textContent = `+${rec.otHours}h OT`;
+            badgeOt.classList.remove("hidden");
+          }
+        } else if (rec && (Number(rec.otHours) || 0) > 0) {
+          badgeMain.textContent = "OT Only";
+          badgeMain.className = "text-[10px] font-extrabold text-emerald-500";
+          badgeOt.textContent = `+${rec.otHours}h OT`;
+          badgeOt.classList.remove("hidden");
         } else {
           badgeMain.textContent = "Unmarked";
           badgeMain.className = "text-[10px] font-extrabold text-slate-400";
@@ -824,140 +864,147 @@
       }
 
       function renderCalendar() {
-        const year = state.viewYear;
-        const month = state.viewMonth;
-        document.getElementById("calMonthYearLabel").textContent = `${MONTHS_FULL[month]} ${year}`;
-
-        const stats = calculateMonthStats(year, month);
+        const y = state.viewYear;
+        const m = state.viewMonth;
+        document.getElementById("calMonthYearLabel").textContent = `${MONTHS_FULL[m]} ${y}`;
 
         const grid = document.getElementById("calendarDaysGrid");
         grid.innerHTML = "";
 
-        const firstDayOfWeek = new Date(year, month, 1).getDay();
-        const daysInMonth = stats.daysInMonth;
+        const firstDow = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
         const weeklyOffDay = Number(state.profile.weeklyOff !== undefined ? state.profile.weeklyOff : 0);
         const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
-        for (let i = 0; i < firstDayOfWeek; i++) {
-          const emptyCell = document.createElement("div");
-          emptyCell.className = "cal-cell rounded-lg";
-          grid.appendChild(emptyCell);
+        for (let blank = 0; blank < firstDow; blank++) {
+          const emptyDiv = document.createElement("div");
+          emptyDiv.className = "cal-cell rounded-lg bg-slate-50/50 dark:bg-[#0e1320]/60";
+          grid.appendChild(emptyDiv);
         }
 
         for (let d = 1; d <= daysInMonth; d++) {
-          const key = formatDateKey(year, month, d);
-          const dow = new Date(year, month, d).getDay();
+          const key = formatDateKey(y, m, d);
           const rec = state.records[key];
+          const dow = new Date(y, m, d).getDay();
+          const isDefaultOff = weeklyOffDay >= 0 && dow === weeklyOffDay;
           const isSelected = key === state.selectedDateKey;
           const isToday = key === todayKey;
-          const isDefaultOff = (!rec || !rec.status) && (weeklyOffDay >= 0 && dow === weeklyOffDay);
 
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.dataset.dateKey = key;
-
-          let bgClass = "bg-slate-50 dark:bg-[#192132] text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-800";
+          let bgClass = "bg-slate-50 dark:bg-[#192030] text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-800";
           let subTag = "";
+          let subTagClass = "text-[7px] font-black leading-none mt-0.5 opacity-95";
 
           if (rec && rec.status === "present") {
+            bgClass = "bg-blue-600 text-white border border-blue-500 shadow-xs";
             if ((Number(rec.otHours) || 0) > 0) {
-              bgClass = "bg-emerald-600 text-white border border-emerald-500 shadow-xs";
               subTag = `+${rec.otHours}h`;
+              subTagClass = "text-[7px] font-black leading-none mt-0.5 text-emerald-300";
             } else {
-              bgClass = "bg-blue-600 text-white border border-blue-500 shadow-xs";
               subTag = "P";
             }
           } else if (rec && rec.status === "absent") {
             bgClass = "bg-rose-600 text-white border border-rose-500 shadow-xs";
-            subTag = "A";
+            subTag = (Number(rec.otHours) || 0) > 0 ? `A +${rec.otHours}h` : "A";
           } else if ((rec && rec.status === "off") || isDefaultOff) {
-            bgClass = "bg-slate-200/80 dark:bg-[#1e2638] text-slate-500 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700/70";
-            subTag = "OFF";
+            if (isDefaultOff) {
+              bgClass = "bg-rose-500/10 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/25";
+            } else {
+              bgClass = "bg-slate-200/80 dark:bg-[#1e2638] text-slate-500 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700/70";
+            }
+            subTag = (rec && (Number(rec.otHours) || 0) > 0) ? `+${rec.otHours}h` : "OFF";
+            if (rec && (Number(rec.otHours) || 0) > 0) {
+              subTagClass = "text-[7px] font-black leading-none mt-0.5 text-emerald-500";
+            }
+          } else if (rec && (Number(rec.otHours) || 0) > 0) {
+            subTag = `+${rec.otHours}h`;
+            subTagClass = "text-[7px] font-black leading-none mt-0.5 text-emerald-500";
           }
 
-          if (isSelected) {
-            bgClass += " ring-2 ring-amber-400 z-10";
-          } else if (isToday) {
-            bgClass += " ring-1 ring-indigo-400";
-          }
+          const ringClass = isSelected
+            ? "ring-2 ring-amber-400 ring-offset-1 ring-offset-white dark:ring-offset-[#131926] z-10"
+            : (isToday ? "ring-1 ring-blue-400" : "");
 
-          btn.className = `cal-cell rounded-lg flex flex-col items-center justify-center relative ${bgClass}`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `cal-cell relative rounded-lg flex flex-col items-center justify-center p-0.5 ${bgClass} ${ringClass}`;
+          btn.innerHTML = `
+            <span class="text-[11px] font-extrabold leading-none">${d}</span>
+            ${subTag ? `<span class="${subTagClass}">${subTag}</span>` : ""}
+          `;
 
-          const numSpan = document.createElement("span");
-          numSpan.className = `text-[11px] font-extrabold leading-none ${(!rec || !rec.status) && dow === 0 && !isDefaultOff ? "text-rose-500" : ""}`;
-          numSpan.textContent = String(d);
-          btn.appendChild(numSpan);
-
-          if (subTag) {
-            const tagSpan = document.createElement("span");
-            tagSpan.className = "text-[7px] font-black leading-none mt-0.5 opacity-95";
-            tagSpan.textContent = subTag;
-            btn.appendChild(tagSpan);
-          }
-
-          btn.addEventListener("click", () => handleDateTap(key));
+          btn.addEventListener("click", () => handleDateCellClick(key));
           grid.appendChild(btn);
         }
 
-        renderSelectedDateCard();
-        renderPaintModeButtons();
+        updateSelectedDateBanner();
+        updateActionButtonsVisual();
       }
 
-      function handleDateTap(dateKey) {
-        const wasAlreadySelected = state.selectedDateKey === dateKey;
+      let lastTapDateKey = null;
+      let lastTapTime = 0;
+
+      function handleDateCellClick(dateKey) {
+        const now = Date.now();
+        const isDoubleTap = (lastTapDateKey === dateKey) && ((now - lastTapTime) < 380);
+
         state.selectedDateKey = dateKey;
 
-        if (state.paintMode) {
-          const existing = state.records[dateKey];
-          if (state.paintMode === "ot") {
-            renderCalendar();
-            openOtModal(dateKey);
-            return;
-          }
+        // Direct Double-Tap on any date immediately unmarks everything on that date
+        if (isDoubleTap && state.records[dateKey]) {
+          delete state.records[dateKey];
+          saveToStorage();
+          renderCalendar();
+          showToast("Unmarked");
+          lastTapDateKey = null;
+          lastTapTime = 0;
+          return;
+        }
 
-          if (existing && existing.status === state.paintMode) {
-            delete state.records[dateKey];
-            showToast("Unmarked");
-          } else {
-            state.records[dateKey] = {
-              status: state.paintMode,
-              otHours: state.paintMode === "present" && existing ? (Number(existing.otHours) || 0) : 0
-            };
-          }
+        lastTapDateKey = dateKey;
+        lastTapTime = now;
+
+        if (state.paintMode === "ot") {
+          renderCalendar();
+          openOtModal();
+          return;
+        }
+
+        if (state.paintMode && ["present", "absent", "off"].includes(state.paintMode)) {
+          const existing = state.records[dateKey];
+          state.records[dateKey] = {
+            status: state.paintMode,
+            otHours: existing ? (Number(existing.otHours) || 0) : 0
+          };
           saveToStorage();
           renderCalendar();
           return;
         }
 
-        if (wasAlreadySelected && state.records[dateKey]) {
-          delete state.records[dateKey];
-          saveToStorage();
-          showToast("Unmarked");
-        }
         renderCalendar();
       }
 
       function applyDirectActionToSelected(mode) {
         if (state.paintMode === mode) {
           state.paintMode = null;
-          renderPaintModeButtons();
+          updateActionButtonsVisual();
           return;
         }
-
         state.paintMode = mode;
-        renderPaintModeButtons();
+        updateActionButtonsVisual();
+        const modeNames = {
+          present: "Present Mode Selected — Tap any date",
+          absent: "Absent Mode Selected — Tap any date",
+          ot: "OT Mode Selected — Tap any date",
+          off: "OFF Mode Selected — Tap any date"
+        };
+        showToast(modeNames[mode] || "Mode Selected");
       }
 
-      function openOtModal(dateKey) {
-        state.selectedDateKey = dateKey;
-        const parsed = parseDateKey(dateKey);
-        document.getElementById("otModalDateTitle").textContent =
-          `${parsed.day} ${MONTHS_FULL[parsed.month]} ${parsed.year}`;
-
-        const existing = state.records[dateKey];
-        document.getElementById("customOtInput").value =
-          existing && existing.otHours ? existing.otHours : "";
-
+      function openOtModal() {
+        const parsed = parseDateKey(state.selectedDateKey);
+        document.getElementById("otModalDateTitle").textContent = `${parsed.day} ${MONTHS_FULL[parsed.month]} ${parsed.year}`;
+        const existing = state.records[state.selectedDateKey];
+        document.getElementById("customOtInput").value = existing && existing.otHours ? existing.otHours : "";
         const modal = document.getElementById("otModal");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
@@ -972,13 +1019,18 @@
       function setOtHoursForSelected(hours) {
         const hrs = Math.max(0, Number(hours) || 0);
         const key = state.selectedDateKey;
+        const existing = state.records[key];
         if (hrs === 0) {
-          if (state.records[key]) {
-            state.records[key].otHours = 0;
+          if (existing) {
+            if (existing.status) {
+              existing.otHours = 0;
+            } else {
+              delete state.records[key];
+            }
           }
         } else {
           state.records[key] = {
-            status: "present",
+            status: existing && existing.status ? existing.status : null,
             otHours: hrs
           };
         }
@@ -988,116 +1040,118 @@
         showToast(hrs > 0 ? `+${hrs}h OT Saved` : "OT Cleared");
       }
 
-      function renderYearlyCards() {
-        const year = state.viewYear;
-        document.getElementById("yrCardsHeaderTitle").textContent = `${year} Yearly Calendar`;
-        document.getElementById("headerYearBadgeText").textContent = year;
+      function renderYearlyCards(animateCount = false) {
+        const y = state.viewYear;
+        document.getElementById("yrCardsHeaderTitle").textContent = `${y} Yearly Calendar`;
+        const grid = document.getElementById("yearlyMiniCardsGrid");
+        grid.innerHTML = "";
 
-        let yrNetPay = 0;
         let yrWorking = 0;
         let yrAbsent = 0;
         let yrOt = 0;
         let yrOff = 0;
+        let yrPay = 0;
 
-        const grid = document.getElementById("yearlyMiniCardsGrid");
-        grid.innerHTML = "";
         const weeklyOffDay = Number(state.profile.weeklyOff !== undefined ? state.profile.weeklyOff : 0);
 
         for (let m = 0; m < 12; m++) {
-          const stats = calculateMonthStats(year, m);
-          yrNetPay += stats.netPay;
+          const stats = calculateMonthStats(y, m);
           yrWorking += stats.presentDays;
           yrAbsent += stats.absentDays;
           yrOt += stats.totalOtHours;
           yrOff += stats.offDays;
+          yrPay += stats.netSalary;
 
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = "bg-white dark:bg-[#131926] rounded-2xl border border-slate-200 dark:border-slate-800/90 p-2.5 text-left hover:border-blue-500/60 active:scale-98 transition space-y-1.5 shadow-xs";
+          const card = document.createElement("div");
+          card.className = "bg-white dark:bg-[#131926] rounded-2xl border border-slate-200 dark:border-slate-800/90 p-2.5 shadow-xs cursor-pointer hover:border-blue-500/60 active:scale-98 transition space-y-2";
 
-          const topRow = document.createElement("div");
-          topRow.className = "flex items-center justify-between";
-          topRow.innerHTML = `
-            <span class="text-xs font-extrabold text-slate-900 dark:text-white">${MONTHS_SHORT[m]}</span>
-            <span class="text-[11px] font-black text-blue-500">${formatINR(stats.netPay)}</span>
-          `;
-          card.appendChild(topRow);
+          const firstDow = new Date(y, m, 1).getDay();
+          const daysInMonth = new Date(y, m + 1, 0).getDate();
 
-          const wkRow = document.createElement("div");
-          wkRow.className = "grid grid-cols-7 gap-0.5 text-center text-[7px] font-extrabold text-slate-400";
-          wkRow.innerHTML = `<span class="text-rose-500">S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>`;
-          card.appendChild(wkRow);
-
-          const miniGrid = document.createElement("div");
-          miniGrid.className = "grid grid-cols-7 gap-0.5 text-center";
-
-          const firstDow = new Date(year, m, 1).getDay();
-          for (let i = 0; i < firstDow; i++) {
-            const blank = document.createElement("span");
-            blank.className = "h-3.5";
-            miniGrid.appendChild(blank);
+          let miniCellsHtml = "";
+          for (let b = 0; b < firstDow; b++) {
+            miniCellsHtml += `<span class="h-3.5"></span>`;
           }
+          for (let d = 1; d <= daysInMonth; d++) {
+            const k = formatDateKey(y, m, d);
+            const rec = state.records[k];
+            const dow = new Date(y, m, d).getDay();
+            const isDefOff = weeklyOffDay >= 0 && dow === weeklyOffDay;
 
-          for (let d = 1; d <= stats.daysInMonth; d++) {
-            const key = formatDateKey(year, m, d);
-            const dow = new Date(year, m, d).getDay();
-            const rec = state.records[key];
-            const isDefOff = (!rec || !rec.status) && (weeklyOffDay >= 0 && dow === weeklyOffDay);
-
-            const cell = document.createElement("span");
             let cls = "text-slate-600 dark:text-slate-300";
             if (rec && rec.status === "present") {
-              cls = (Number(rec.otHours) || 0) > 0
-                ? "bg-emerald-500 text-white font-black rounded-xs"
-                : "bg-blue-600 text-white font-black rounded-xs";
+              cls = "bg-blue-600 text-white font-black rounded-xs";
             } else if (rec && rec.status === "absent") {
               cls = "bg-rose-600 text-white font-black rounded-xs";
             } else if ((rec && rec.status === "off") || isDefOff) {
-              cls = "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-xs";
+              cls = isDefOff
+                ? "bg-rose-500/15 text-rose-500 dark:text-rose-300 rounded-xs"
+                : "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-xs";
+            } else if (rec && (Number(rec.otHours) || 0) > 0) {
+              cls = "text-emerald-500 font-black";
             }
-            cell.className = `h-3.5 flex items-center justify-center text-[8px] font-bold leading-none ${cls}`;
-            cell.textContent = String(d);
-            miniGrid.appendChild(cell);
-          }
-          card.appendChild(miniGrid);
 
-          const footRow = document.createElement("div");
-          footRow.className = "pt-1 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[8px] font-extrabold text-slate-500 dark:text-slate-400";
-          footRow.innerHTML = `
-            <span><span class="text-blue-500">P:${stats.presentDays}</span> • <span class="text-rose-500">A:${stats.absentDays}</span></span>
-            <span><span class="text-emerald-500">OT:${stats.totalOtHours}h</span> • OFF:${stats.offDays}</span>
+            miniCellsHtml += `<span class="h-3.5 flex items-center justify-center text-[8px] font-bold leading-none ${cls}">${d}</span>`;
+          }
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1.5">
+              <span class="text-xs font-extrabold text-slate-900 dark:text-white">${MONTHS_SHORT[m]}</span>
+              <span class="text-[11px] font-black text-blue-500">${formatINR(stats.netSalary)}</span>
+            </div>
+            <div class="grid grid-cols-7 gap-0.5 text-center text-[7px] font-extrabold text-slate-400">
+              <span class="text-rose-500">S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            </div>
+            <div class="grid grid-cols-7 gap-0.5">
+              ${miniCellsHtml}
+            </div>
+            <div class="pt-1 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[9px] font-bold text-slate-500 dark:text-slate-400">
+              <span><span class="text-blue-500 font-extrabold">P:${stats.presentDays}</span> • <span class="text-rose-500 font-extrabold">A:${stats.absentDays}</span></span>
+              <span><span class="text-emerald-500 font-extrabold">OT:${stats.totalOtHours}h</span> • OFF:${stats.offDays}</span>
+            </div>
           `;
-          card.appendChild(footRow);
 
           card.addEventListener("click", () => {
             state.viewMonth = m;
+            state.selectedDateKey = formatDateKey(y, m, 1);
             switchTab("calendar");
           });
 
           grid.appendChild(card);
         }
 
-        document.getElementById("yrTotalPay").textContent = formatINR(yrNetPay);
         document.getElementById("yrTotalWorking").textContent = `${yrWorking}d`;
         document.getElementById("yrTotalAbsent").textContent = `${yrAbsent}d`;
         document.getElementById("yrTotalOt").textContent = `${yrOt}h`;
         document.getElementById("yrTotalOff").textContent = `${yrOff}d`;
+
+        const yrPayEl = document.getElementById("yrTotalPay");
+        if (animateCount) {
+          animateCurrencyCount(yrPayEl, yrPay, 750);
+        } else {
+          yrPayEl.textContent = formatINR(yrPay);
+        }
       }
 
-      function renderAnalysis() {
-        const year = state.viewYear;
-        const month = state.viewMonth;
-        document.getElementById("anaMonthLabel").textContent = `${MONTHS_FULL[month]} ${year}`;
+      function renderAnalysis(animateCount = false) {
+        const y = state.viewYear;
+        const m = state.viewMonth;
+        document.getElementById("anaMonthLabel").textContent = `${MONTHS_FULL[m]} ${y}`;
 
-        const s = calculateMonthStats(year, month);
-        document.getElementById("anaNetSalary").textContent = formatINR(s.netPay);
+        const s = calculateMonthStats(y, m);
+        const anaNetEl = document.getElementById("anaNetSalary");
+        if (animateCount) {
+          animateCurrencyCount(anaNetEl, s.netSalary, 750);
+        } else {
+          anaNetEl.textContent = formatINR(s.netSalary);
+        }
         document.getElementById("anaPerDayLabel").textContent = `Per-Day (÷${s.workingDaysTarget})`;
         document.getElementById("anaPerDayRate").textContent = formatINR(s.perDayRate);
-        document.getElementById("anaBaseSub").textContent = `Fixed: ${formatINR(s.monthlySalary)}`;
+        document.getElementById("anaBaseSub").textContent = `Fixed: ${formatINR(state.profile.monthlySalary)}`;
         document.getElementById("anaOtSub").textContent = `OT: ${s.totalOtHours}h (${formatINR(s.otRate)}/hr)`;
 
-        const totalMarked = s.presentDays + s.absentDays + s.offDays;
-        document.getElementById("anaDaysRatio").textContent = `${totalMarked} / ${s.daysInMonth} days`;
+        const markedTotal = s.presentDays + s.absentDays + s.offDays;
+        document.getElementById("anaDaysRatio").textContent = `${markedTotal} / ${s.daysInMonth} days`;
 
         const purePresent = Math.max(0, s.presentDays - s.otDays);
         const pctP = (purePresent / s.daysInMonth) * 100;
@@ -1110,13 +1164,13 @@
         document.getElementById("barSegAbsent").style.width = `${pctA}%`;
         document.getElementById("barSegOff").style.width = `${pctOff}%`;
 
-        document.getElementById("distPresent").textContent = String(s.presentDays);
-        document.getElementById("distOtDays").textContent = String(s.otDays);
-        document.getElementById("distAbsent").textContent = String(s.absentDays);
-        document.getElementById("distOff").textContent = String(s.offDays);
+        document.getElementById("distPresent").textContent = s.presentDays;
+        document.getElementById("distOtDays").textContent = s.otDays;
+        document.getElementById("distAbsent").textContent = s.absentDays;
+        document.getElementById("distOff").textContent = s.offDays;
 
         document.getElementById("bdBaseLabel").textContent = `Base Earned Pay (${s.presentDays}d)`;
-        document.getElementById("bdBaseSalary").textContent = formatINR(s.baseEarnedPay);
+        document.getElementById("bdBaseSalary").textContent = formatINR(s.basePay);
 
         document.getElementById("bdOtLabel").textContent = `(+) Overtime Pay (${s.totalOtHours}h × ${formatINR(s.otRate)})`;
         document.getElementById("bdOtPay").textContent = `+${formatINR(s.otPay)}`;
@@ -1127,17 +1181,57 @@
         document.getElementById("bdAbsentLabel").textContent = `(-) Absent Deduction (${s.absentDays}d × ${formatINR(s.perDayRate)})`;
         document.getElementById("bdAbsentPay").textContent = `-${formatINR(s.absentDeduction)}`;
 
-        document.getElementById("bdNetTotal").textContent = formatINR(s.netPay);
+        document.getElementById("bdNetTotal").textContent = formatINR(s.netSalary);
       }
 
-      function setSettingsLockState(isLocked) {
+      function populateSettingsForm() {
+        const p = state.profile;
+        document.getElementById("inpEmployeeName").value = p.name || "";
+        document.getElementById("inpCompanyName").value = p.companyName || "";
+
+        const roleSelect = document.getElementById("inpRole");
+        const customRoleWrap = document.getElementById("inpCustomRoleWrap");
+        const customRoleInput = document.getElementById("inpCustomRole");
+        const savedRole = (p.role || "").trim();
+
+        const matchingOption = Array.from(roleSelect.options).find(
+          (opt) => opt.value && opt.value !== "Other" && opt.value.toLowerCase() === savedRole.toLowerCase()
+        );
+
+        if (!savedRole) {
+          roleSelect.value = "";
+          customRoleWrap.classList.add("hidden");
+          customRoleInput.value = "";
+        } else if (matchingOption) {
+          roleSelect.value = matchingOption.value;
+          customRoleWrap.classList.add("hidden");
+          customRoleInput.value = "";
+        } else {
+          roleSelect.value = "Other";
+          customRoleWrap.classList.remove("hidden");
+          customRoleInput.value = savedRole;
+        }
+
+        document.getElementById("inpMonthlySalary").value = p.monthlySalary || "";
+        document.getElementById("inpWorkingDays").value = p.workingDays || 26;
+        document.getElementById("inpOtRate").value = p.otRate || "";
+        document.getElementById("inpBonusAmount").value = p.bonusAmount || "";
+        document.getElementById("inpWeeklyOff").value = String(p.weeklyOff !== undefined ? p.weeklyOff : 0);
+
+        const isSaved = Boolean(p.name && p.companyName);
+        setSettingsLockState(isSaved);
+      }
+
+      function setSettingsLockState(locked) {
         const fieldset = document.getElementById("settingsFieldset");
         const btnEdit = document.getElementById("btnEditSettings");
         const btnSave = document.getElementById("btnSaveSettings");
         const lblPhoto = document.getElementById("lblChangePhoto");
 
-        if (fieldset) fieldset.disabled = isLocked;
-        if (isLocked) {
+        if (!fieldset) return;
+        fieldset.disabled = locked;
+
+        if (locked) {
           if (btnEdit) btnEdit.classList.remove("hidden");
           if (btnSave) btnSave.classList.add("hidden");
           if (lblPhoto) lblPhoto.classList.add("hidden");
@@ -1146,67 +1240,30 @@
           if (btnSave) btnSave.classList.remove("hidden");
           if (lblPhoto) lblPhoto.classList.remove("hidden");
         }
-      }
-
-      function populateSettingsForm() {
-        const p = state.profile || {};
-        document.getElementById("inpEmployeeName").value = p.name || "";
-        document.getElementById("inpCompanyName").value = p.companyName || "";
-
-        const roleSelect = document.getElementById("inpRole");
-        const customWrap = document.getElementById("inpCustomRoleWrap");
-        const customInput = document.getElementById("inpCustomRole");
-        const savedRole = p.role || "";
-        const presetOptions = Array.from(roleSelect.options).map((opt) => opt.value);
-
-        if (!savedRole) {
-          roleSelect.value = "";
-          customWrap.classList.add("hidden");
-          customInput.value = "";
-        } else if (presetOptions.includes(savedRole) && savedRole !== "Other") {
-          roleSelect.value = savedRole;
-          customWrap.classList.add("hidden");
-          customInput.value = "";
-        } else {
-          roleSelect.value = "Other";
-          customWrap.classList.remove("hidden");
-          customInput.value = savedRole;
-        }
-
-        document.getElementById("inpMonthlySalary").value = p.monthlySalary > 0 ? p.monthlySalary : "";
-        document.getElementById("inpWorkingDays").value = p.workingDays || 26;
-        document.getElementById("inpOtRate").value = p.otRate > 0 ? p.otRate : "";
-        document.getElementById("inpBonusAmount").value = p.bonusAmount > 0 ? p.bonusAmount : "";
-        document.getElementById("inpWeeklyOff").value = String(p.weeklyOff !== undefined ? p.weeklyOff : 0);
-
-        const hasSavedProfile = Boolean((p.name && p.name.trim()) || (p.companyName && p.companyName.trim()));
-        setSettingsLockState(hasSavedProfile);
+        if (window.lucide) lucide.createIcons();
       }
 
       function switchTab(tabName) {
         state.activeTab = tabName;
-        const tabs = ["calendar", "yearly", "analysis", "settings"];
-        const sectionMap = {
-          calendar: "tabCalendar",
-          yearly: "tabYearlyCards",
-          analysis: "tabAnalysis",
-          settings: "tabSettings"
+        const sections = {
+          calendar: document.getElementById("tabCalendar"),
+          yearly: document.getElementById("tabYearlyCards"),
+          analysis: document.getElementById("tabAnalysis"),
+          settings: document.getElementById("tabSettings")
         };
 
-        tabs.forEach(t => {
-          const sec = document.getElementById(sectionMap[t]);
-          if (sec) {
-            if (t === tabName) {
-              sec.classList.remove("hidden");
-            } else {
-              sec.classList.add("hidden");
-            }
+        Object.entries(sections).forEach(([key, el]) => {
+          if (!el) return;
+          if (key === tabName) {
+            el.classList.remove("hidden");
+          } else {
+            el.classList.add("hidden");
           }
         });
 
-        document.querySelectorAll(".nav-tab-btn").forEach(btn => {
-          const isMatch = btn.dataset.tab === tabName;
-          if (isMatch) {
+        document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+          const t = btn.getAttribute("data-tab");
+          if (t === tabName) {
             btn.classList.remove("text-slate-400", "dark:text-slate-500", "font-bold");
             btn.classList.add("text-blue-600", "dark:text-blue-400", "font-extrabold");
           } else {
@@ -1219,308 +1276,295 @@
         if (scrollBox) scrollBox.scrollTop = 0;
 
         if (tabName === "calendar") renderCalendar();
-        if (tabName === "yearly") renderYearlyCards();
-        if (tabName === "analysis") renderAnalysis();
+        if (tabName === "yearly") renderYearlyCards(true);
+        if (tabName === "analysis") renderAnalysis(true);
         if (tabName === "settings") populateSettingsForm();
-        if (window.lucide) lucide.createIcons();
-      }
-
-      function changeMonth(delta) {
-        let m = state.viewMonth + delta;
-        let y = state.viewYear;
-        if (m < 0) {
-          m = 11;
-          y--;
-        } else if (m > 11) {
-          m = 0;
-          y++;
-        }
-        state.viewMonth = m;
-        state.viewYear = y;
-        state.selectedDateKey = formatDateKey(y, m, 1);
         renderHeader();
-        if (state.activeTab === "calendar") renderCalendar();
-        if (state.activeTab === "analysis") renderAnalysis();
-      }
-
-      function exportBackupJson() {
-        const payload = {
-          app: "Job Attendance Tracker",
-          exportedAt: new Date().toISOString(),
-          profile: state.profile,
-          records: state.records
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `attendance_backup_${state.viewYear}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast("Backup Downloaded!");
-      }
-
-      function shareSummaryWhatsapp() {
-        const s = calculateMonthStats(state.viewYear, state.viewMonth);
-        const p = state.profile || {};
-        const monthTitle = `${MONTHS_FULL[state.viewMonth]} ${state.viewYear}`;
-        const fileName = `Salary_Slip_${MONTHS_SHORT[state.viewMonth]}_${state.viewYear}.pdf`;
-
-        const fmtPdfRs = (val) => `Rs. ${Math.round(Number(val) || 0).toLocaleString("en-IN")}`;
-
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          showToast("PDF generator loading, please try again.");
-          return;
-        }
-
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-
-        // Top Header Banner
-        doc.setFillColor(37, 99, 235);
-        doc.rect(0, 0, 210, 36, "F");
-
-        doc.setTextColor(255, 255, 255);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(18);
-        doc.text((p.companyName || "COMPANY ATTENDANCE & PAYSLIP").toUpperCase(), 15, 16);
-
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(11);
-        doc.text(`Monthly Attendance & Salary Statement - ${monthTitle}`, 15, 25);
-
-        // Employee Details Box
-        doc.setDrawColor(203, 213, 225);
-        doc.setFillColor(248, 250, 252);
-        doc.roundedRect(15, 44, 180, 28, 3, 3, "FD");
-
-        doc.setTextColor(30, 41, 59);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(11);
-        doc.text(`Employee Name: ${p.name || "Not Specified"}`, 20, 54);
-        doc.text(`Role / Post: ${p.role || "Staff"}`, 20, 63);
-
-        doc.setFont("helvetica", "normal");
-        doc.text(`Fixed Monthly Salary: ${fmtPdfRs(s.monthlySalary)}`, 115, 54);
-        doc.text(`Working Target: ${s.workingDaysTarget} Days (${fmtPdfRs(s.perDayRate)}/day)`, 115, 63);
-
-        // Attendance Summary Section
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(12);
-        doc.setTextColor(15, 23, 42);
-        doc.text("Attendance Overview", 15, 84);
-
-        const boxes = [
-          { label: "Present Days", val: `${s.presentDays} Days`, color: [37, 99, 235] },
-          { label: "Absent Days", val: `${s.absentDays} Days`, color: [225, 29, 72] },
-          { label: "Overtime", val: `${s.totalOtHours} Hrs`, color: [5, 150, 105] },
-          { label: "Weekend / OFF", val: `${s.offDays} Days`, color: [100, 116, 139] }
-        ];
-
-        boxes.forEach((b, idx) => {
-          const x = 15 + idx * 46;
-          doc.setDrawColor(226, 232, 240);
-          doc.setFillColor(255, 255, 255);
-          doc.roundedRect(x, 89, 42, 22, 2.5, 2.5, "FD");
-
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(8.5);
-          doc.setTextColor(100, 116, 139);
-          doc.text(b.label, x + 4, 96);
-
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(11);
-          doc.setTextColor(b.color[0], b.color[1], b.color[2]);
-          doc.text(b.val, x + 4, 105);
-        });
-
-        // Salary Breakdown Table
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(12);
-        doc.setTextColor(15, 23, 42);
-        doc.text("Itemized Salary Breakdown", 15, 124);
-
-        doc.setFillColor(241, 245, 249);
-        doc.rect(15, 129, 180, 10, "F");
-        doc.setFontSize(10);
-        doc.setTextColor(51, 65, 85);
-        doc.text("Description", 20, 135.5);
-        doc.text("Amount", 190, 135.5, { align: "right" });
-
-        const rows = [
-          { desc: `Base Earned Pay (${s.presentDays} Working Days)`, amt: fmtPdfRs(s.baseEarnedPay), color: [15, 23, 42] },
-          { desc: `(+) Overtime Pay (${s.totalOtHours} hrs x ${fmtPdfRs(s.otRate)}/hr)`, amt: `+ ${fmtPdfRs(s.otPay)}`, color: [5, 150, 105] },
-          { desc: `(+) Attendance Bonus`, amt: `+ ${fmtPdfRs(s.earnedBonus)}`, color: [5, 150, 105] },
-          { desc: `(-) Absent Deduction (${s.absentDays} days x ${fmtPdfRs(s.perDayRate)}/day)`, amt: `- ${fmtPdfRs(s.absentDeduction)}`, color: [225, 29, 72] }
-        ];
-
-        let curY = 148;
-        rows.forEach((r) => {
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(10);
-          doc.setTextColor(51, 65, 85);
-          doc.text(r.desc, 20, curY);
-
-          doc.setFont("helvetica", "bold");
-          doc.setTextColor(r.color[0], r.color[1], r.color[2]);
-          doc.text(r.amt, 190, curY, { align: "right" });
-
-          doc.setDrawColor(241, 245, 249);
-          doc.line(15, curY + 4, 195, curY + 4);
-          curY += 12;
-        });
-
-        // Net Payable Footer Box
-        doc.setFillColor(37, 99, 235);
-        doc.roundedRect(15, curY + 4, 180, 16, 3, 3, "F");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(12);
-        doc.setTextColor(255, 255, 255);
-        doc.text("NET PAYABLE SALARY", 20, curY + 14);
-        doc.setFontSize(14);
-        doc.text(fmtPdfRs(s.netPay), 190, curY + 14, { align: "right" });
-
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8.5);
-        doc.setTextColor(148, 163, 184);
-        doc.text("Generated via Job Attendance Tracker", 105, 285, { align: "center" });
-
-        // Auto-save PDF file to device
-        doc.save(fileName);
-        showToast("PDF Saved! Opening WhatsApp...");
-
-        // Directly open WhatsApp app just like KhataBook with formatted summary
-        const waLines = [
-          `*${(p.companyName || "SALARY & ATTENDANCE SLIP").toUpperCase()}*`,
-          `📅 *Month:* ${monthTitle}`,
-          p.name ? `👤 *Employee:* ${p.name}${p.role ? ` (${p.role})` : ""}` : "",
-          `--------------------------------`,
-          `✅ *Present:* ${s.presentDays} Days`,
-          `❌ *Absent:* ${s.absentDays} Days`,
-          `⏱️ *Overtime:* ${s.totalOtHours} Hrs`,
-          `🛌 *Weekend/OFF:* ${s.offDays} Days`,
-          `--------------------------------`,
-          `💵 *Base Earned:* ${formatINR(s.baseEarnedPay)}`,
-          `➕ *OT Pay:* ${formatINR(s.otPay)}`,
-          s.earnedBonus > 0 ? `🎁 *Bonus:* ${formatINR(s.earnedBonus)}` : "",
-          s.absentDeduction > 0 ? `➖ *Absent Ded.:* -${formatINR(s.absentDeduction)}` : "",
-          `💰 *NET PAYABLE:* *${formatINR(s.netPay)}*`,
-          `--------------------------------`,
-          `📄 _PDF Slip (${fileName}) saved on phone._`
-        ].filter(Boolean).join("\n");
-
-        const waUrl = `https://wa.me/?text=${encodeURIComponent(waLines)}`;
-        setTimeout(() => {
-          window.open(waUrl, "_blank");
-        }, 350);
       }
 
       function bindEvents() {
-        document.getElementById("headerProfileBtn").addEventListener("click", () => switchTab("settings"));
-        document.getElementById("headerTitleArea").addEventListener("click", () => switchTab("settings"));
-
         document.getElementById("themeToggleBtn").addEventListener("click", () => {
           state.theme = state.theme === "dark" ? "light" : "dark";
           saveToStorage();
           applyTheme();
         });
 
-        document.getElementById("btnOpenYearlyCards").addEventListener("click", () => {
-          if (state.activeTab === "yearly") {
-            switchTab("calendar");
-          } else {
-            switchTab("yearly");
+        document.getElementById("headerTitleArea").addEventListener("click", () => switchTab("settings"));
+        document.getElementById("headerProfileBtn").addEventListener("click", () => switchTab("settings"));
+        document.getElementById("btnOpenYearlyCards").addEventListener("click", () => switchTab("yearly"));
+
+        document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        document.getElementById("prevMonthBtn").addEventListener("click", () => {
+          state.viewMonth--;
+          if (state.viewMonth < 0) {
+            state.viewMonth = 11;
+            state.viewYear--;
           }
-        });
-
-        document.getElementById("prevMonthBtn").addEventListener("click", () => changeMonth(-1));
-        document.getElementById("nextMonthBtn").addEventListener("click", () => changeMonth(1));
-        document.getElementById("jumpTodayBtn").addEventListener("click", () => {
-          const now = new Date();
-          state.viewYear = now.getFullYear();
-          state.viewMonth = now.getMonth();
-          state.selectedDateKey = formatDateKey(state.viewYear, state.viewMonth, now.getDate());
-          renderHeader();
+          state.selectedDateKey = formatDateKey(state.viewYear, state.viewMonth, 1);
           renderCalendar();
+          renderHeader();
         });
 
-        document.getElementById("btnActionPresent").addEventListener("click", () => applyDirectActionToSelected("present"));
-        document.getElementById("btnActionAbsent").addEventListener("click", () => applyDirectActionToSelected("absent"));
-        document.getElementById("btnActionOt").addEventListener("click", () => applyDirectActionToSelected("ot"));
-        document.getElementById("btnActionOff").addEventListener("click", () => applyDirectActionToSelected("off"));
+        document.getElementById("nextMonthBtn").addEventListener("click", () => {
+          state.viewMonth++;
+          if (state.viewMonth > 11) {
+            state.viewMonth = 0;
+            state.viewYear++;
+          }
+          state.selectedDateKey = formatDateKey(state.viewYear, state.viewMonth, 1);
+          renderCalendar();
+          renderHeader();
+        });
 
-        // Deselect active paintMode when tapping on any blank space outside action buttons & calendar date cells
+        document.getElementById("jumpTodayBtn").addEventListener("click", () => {
+          state.viewYear = today.getFullYear();
+          state.viewMonth = today.getMonth();
+          state.selectedDateKey = formatDateKey(state.viewYear, state.viewMonth, today.getDate());
+          renderCalendar();
+          renderHeader();
+        });
+
+        document.getElementById("btnActionPresent").addEventListener("click", (e) => {
+          e.stopPropagation();
+          applyDirectActionToSelected("present");
+        });
+        document.getElementById("btnActionAbsent").addEventListener("click", (e) => {
+          e.stopPropagation();
+          applyDirectActionToSelected("absent");
+        });
+        document.getElementById("btnActionOff").addEventListener("click", (e) => {
+          e.stopPropagation();
+          applyDirectActionToSelected("off");
+        });
+        document.getElementById("btnActionOt").addEventListener("click", (e) => {
+          e.stopPropagation();
+          applyDirectActionToSelected("ot");
+        });
+
+        document.getElementById("calendarDaysGrid").addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+
+        document.getElementById("otModal").addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (e.target.id === "otModal") closeOtModal();
+        });
+
         document.addEventListener("click", (e) => {
           if (!state.paintMode) return;
-          const isActionBtn = e.target.closest(".action-sq-btn");
-          const isDateCell = e.target.closest("button[data-date-key]");
-          const isOtModal = e.target.closest("#otModal");
-          if (!isActionBtn && !isDateCell && !isOtModal) {
+          const isInsideKeepArea = e.target.closest("#btnActionPresent, #btnActionAbsent, #btnActionOt, #btnActionOff, #calendarDaysGrid, #otModal");
+          if (!isInsideKeepArea) {
             state.paintMode = null;
-            renderPaintModeButtons();
+            updateActionButtonsVisual();
           }
-        });
-
-        document.getElementById("yrPrevBtn").addEventListener("click", () => {
-          state.viewYear--;
-          renderHeader();
-          renderYearlyCards();
-        });
-        document.getElementById("yrNextBtn").addEventListener("click", () => {
-          state.viewYear++;
-          renderHeader();
-          renderYearlyCards();
-        });
-
-        document.getElementById("anaPrevMonthBtn").addEventListener("click", () => changeMonth(-1));
-        document.getElementById("anaNextMonthBtn").addEventListener("click", () => changeMonth(1));
-        document.getElementById("btnShareWhatsapp").addEventListener("click", shareSummaryWhatsapp);
-
-        document.querySelectorAll(".nav-tab-btn").forEach(btn => {
-          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
         });
 
         document.getElementById("closeOtModalBtn").addEventListener("click", closeOtModal);
-        document.getElementById("otModal").addEventListener("click", (e) => {
-          if (e.target.id === "otModal") closeOtModal();
+
+        document.querySelectorAll(".ot-preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => setOtHoursForSelected(Number(btn.getAttribute("data-ot-hrs"))));
         });
-        document.querySelectorAll(".ot-preset-btn").forEach(btn => {
-          btn.addEventListener("click", () => setOtHoursForSelected(btn.dataset.otHrs));
-        });
+
         document.getElementById("btnSaveCustomOt").addEventListener("click", () => {
-          const val = document.getElementById("customOtInput").value;
+          const val = parseFloat(document.getElementById("customOtInput").value);
+          if (isNaN(val) || val < 0) {
+            showToast("Enter valid OT hours");
+            return;
+          }
           setOtHoursForSelected(val);
         });
+
         document.getElementById("btnRemoveOt").addEventListener("click", () => setOtHoursForSelected(0));
 
-        document.getElementById("inpRole").addEventListener("change", (e) => {
-          const wrap = document.getElementById("inpCustomRoleWrap");
-          if (e.target.value === "Other") {
-            wrap.classList.remove("hidden");
-          } else {
-            wrap.classList.add("hidden");
-          }
+        document.getElementById("yrPrevBtn").addEventListener("click", () => {
+          state.viewYear--;
+          renderYearlyCards();
+          renderHeader();
         });
 
-        document.getElementById("inpPhotoFile").addEventListener("change", (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            state.profile.photoDataUrl = ev.target.result;
-            saveToStorage();
-            renderHeader();
-            showToast("Photo Updated!");
-          };
-          reader.readAsDataURL(file);
+        document.getElementById("yrNextBtn").addEventListener("click", () => {
+          state.viewYear++;
+          renderYearlyCards();
+          renderHeader();
+        });
+
+        document.getElementById("anaPrevMonthBtn").addEventListener("click", () => {
+          state.viewMonth--;
+          if (state.viewMonth < 0) {
+            state.viewMonth = 11;
+            state.viewYear--;
+          }
+          renderAnalysis();
+          renderHeader();
+        });
+
+        document.getElementById("anaNextMonthBtn").addEventListener("click", () => {
+          state.viewMonth++;
+          if (state.viewMonth > 11) {
+            state.viewMonth = 0;
+            state.viewYear++;
+          }
+          renderAnalysis();
+          renderHeader();
+        });
+
+        document.getElementById("btnShareWhatsapp").addEventListener("click", () => {
+          const y = state.viewYear;
+          const m = state.viewMonth;
+          const s = calculateMonthStats(y, m);
+          const p = state.profile;
+          const monthTitle = `${MONTHS_FULL[m]} ${y}`;
+          const empName = p.name || "Employee";
+          const compName = p.companyName || "Company";
+          const roleText = p.role || "-";
+
+          const fmtRs = (num) => "Rs. " + Math.round(Number(num) || 0).toLocaleString("en-IN");
+
+          if (window.jspdf && window.jspdf.jsPDF) {
+            try {
+              const { jsPDF } = window.jspdf;
+              const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+              doc.setFillColor(37, 99, 235);
+              doc.rect(0, 0, 210, 38, "F");
+              doc.setTextColor(255, 255, 255);
+              doc.setFont("helvetica", "bold");
+              doc.setFontSize(18);
+              doc.text("MONTHLY SALARY & ATTENDANCE SLIP", 15, 17);
+              doc.setFontSize(11);
+              doc.setFont("helvetica", "normal");
+              doc.text(`${monthTitle}  |  ${compName}`, 15, 27);
+
+              doc.setFillColor(241, 245, 249);
+              doc.roundedRect(15, 45, 180, 24, 3, 3, "F");
+              doc.setTextColor(15, 23, 42);
+              doc.setFont("helvetica", "bold");
+              doc.setFontSize(11);
+              doc.text(`Employee: ${empName}`, 20, 54);
+              doc.setFont("helvetica", "normal");
+              doc.setFontSize(10);
+              doc.text(`Post / Role: ${roleText}`, 20, 62);
+              doc.text(`Fixed Monthly Salary: ${fmtRs(p.monthlySalary)}`, 120, 54);
+              doc.text(`Per-Day Rate (/${s.workingDaysTarget}): ${fmtRs(s.perDayRate)}`, 120, 62);
+
+              doc.setFont("helvetica", "bold");
+              doc.setFontSize(12);
+              doc.setTextColor(37, 99, 235);
+              doc.text("Attendance Summary", 15, 81);
+
+              const attRows = [
+                ["Present Days", `${s.presentDays} Days`],
+                ["Absent Days", `${s.absentDays} Days`],
+                ["Overtime (OT)", `${s.totalOtHours} Hrs (${s.otDays} Days @ ${fmtRs(s.otRate)}/hr)`],
+                ["Weekly Off / Holidays", `${s.offDays} Days`]
+              ];
+
+              let curY = 87;
+              doc.setFontSize(10);
+              attRows.forEach(([label, val]) => {
+                doc.setDrawColor(226, 232, 240);
+                doc.line(15, curY + 5, 195, curY + 5);
+                doc.setTextColor(71, 85, 105);
+                doc.setFont("helvetica", "normal");
+                doc.text(label, 18, curY + 2);
+                doc.setTextColor(15, 23, 42);
+                doc.setFont("helvetica", "bold");
+                doc.text(val, 192, curY + 2, { align: "right" });
+                curY += 10;
+              });
+
+              curY += 8;
+              doc.setFont("helvetica", "bold");
+              doc.setFontSize(12);
+              doc.setTextColor(37, 99, 235);
+              doc.text("Salary Breakdown", 15, curY);
+              curY += 6;
+
+              const salRows = [
+                [`Base Earned Pay (${s.presentDays}d)`, fmtRs(s.basePay), [15, 23, 42]],
+                [`(+) Overtime Pay (${s.totalOtHours}h)`, `+ ${fmtRs(s.otPay)}`, [5, 150, 105]],
+                [`(+) Attendance Bonus`, `+ ${fmtRs(s.earnedBonus)}`, [5, 150, 105]],
+                [`(-) Absent Deduction (${s.absentDays}d)`, `- ${fmtRs(s.absentDeduction)}`, [225, 29, 72]]
+              ];
+
+              doc.setFontSize(10);
+              salRows.forEach(([label, val, rgb]) => {
+                doc.setDrawColor(226, 232, 240);
+                doc.line(15, curY + 5, 195, curY + 5);
+                doc.setTextColor(71, 85, 105);
+                doc.setFont("helvetica", "normal");
+                doc.text(label, 18, curY + 2);
+                doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+                doc.setFont("helvetica", "bold");
+                doc.text(val, 192, curY + 2, { align: "right" });
+                curY += 10;
+              });
+
+              curY += 6;
+              doc.setFillColor(37, 99, 235);
+              doc.roundedRect(15, curY, 180, 16, 3, 3, "F");
+              doc.setTextColor(255, 255, 255);
+              doc.setFont("helvetica", "bold");
+              doc.setFontSize(12);
+              doc.text("NET PAYABLE SALARY", 20, curY + 10.5);
+              doc.setFontSize(14);
+              doc.text(fmtRs(s.netSalary), 190, curY + 10.5, { align: "right" });
+
+              doc.setTextColor(148, 163, 184);
+              doc.setFont("helvetica", "normal");
+              doc.setFontSize(8.5);
+              doc.text("Generated via Job Attendance Tracker", 105, 285, { align: "center" });
+
+              const safeEmp = empName.replace(/[^a-zA-Z0-9_-]/g, "_");
+              const fileName = `${safeEmp}_${MONTHS_SHORT[m]}_${y}_Salary_Slip.pdf`;
+              doc.save(fileName);
+            } catch (err) {
+              console.error("PDF generation failed:", err);
+            }
+          }
+
+          const msg =
+            `📊 *${monthTitle} — Salary & Attendance Slip*\n` +
+            `━━━━━━━━━━━━━━━━━━━━\n` +
+            `👤 *Name:* ${empName}\n` +
+            `🏢 *Company:* ${compName}\n` +
+            `💼 *Post:* ${roleText}\n` +
+            `━━━━━━━━━━━━━━━━━━━━\n` +
+            `✅ *Present:* ${s.presentDays} Days\n` +
+            `❌ *Absent:* ${s.absentDays} Days\n` +
+            `⏱️ *Overtime:* ${s.totalOtHours} Hrs\n` +
+            `🏖️ *Weekend/OFF:* ${s.offDays} Days\n` +
+            `━━━━━━━━━━━━━━━━━━━━\n` +
+            `💵 *Base Earned:* ${formatINR(s.basePay)}\n` +
+            `➕ *OT Pay:* ${formatINR(s.otPay)}\n` +
+            `🎁 *Bonus:* ${formatINR(s.earnedBonus)}\n` +
+            `💰 *NET PAYABLE:* *${formatINR(s.netSalary)}*\n` +
+            `━━━━━━━━━━━━━━━━━━━━\n` +
+            `📄 _(PDF Slip saved to device)_`;
+
+          showToast("PDF Saved! Opening WhatsApp...");
+          const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+          window.open(waUrl, "_blank");
         });
 
         document.getElementById("btnEditSettings").addEventListener("click", () => {
           setSettingsLockState(false);
-          document.getElementById("inpEmployeeName").focus();
-          showToast("Edit Mode Enabled");
+          showToast("Editing unlocked");
+        });
+
+        document.getElementById("inpRole").addEventListener("change", (e) => {
+          const customWrap = document.getElementById("inpCustomRoleWrap");
+          const customInput = document.getElementById("inpCustomRole");
+          if (e.target.value === "Other") {
+            customWrap.classList.remove("hidden");
+            customInput.focus();
+          } else {
+            customWrap.classList.add("hidden");
+            customInput.value = "";
+          }
         });
 
         document.getElementById("settingsForm").addEventListener("submit", (e) => {
@@ -1533,47 +1577,93 @@
           state.profile.name = document.getElementById("inpEmployeeName").value.trim();
           state.profile.companyName = document.getElementById("inpCompanyName").value.trim();
           state.profile.role = finalRole;
-          state.profile.monthlySalary = Number(document.getElementById("inpMonthlySalary").value) || 0;
-          state.profile.workingDays = Math.max(1, Number(document.getElementById("inpWorkingDays").value) || 26);
-          state.profile.otRate = Number(document.getElementById("inpOtRate").value) || 0;
-          state.profile.bonusAmount = Number(document.getElementById("inpBonusAmount").value) || 0;
-          state.profile.weeklyOff = Number(document.getElementById("inpWeeklyOff").value);
+          state.profile.monthlySalary = parseFloat(document.getElementById("inpMonthlySalary").value) || 0;
+          state.profile.workingDays = Math.max(1, parseInt(document.getElementById("inpWorkingDays").value, 10) || 26);
+          state.profile.otRate = parseFloat(document.getElementById("inpOtRate").value) || 0;
+          state.profile.bonusAmount = parseFloat(document.getElementById("inpBonusAmount").value) || 0;
+          state.profile.weeklyOff = parseInt(document.getElementById("inpWeeklyOff").value, 10);
 
           saveToStorage();
           renderHeader();
           setSettingsLockState(true);
-          showToast("Settings Saved!");
+          showToast("Profile & Salary Saved!");
         });
 
-        document.getElementById("btnExportBackup").addEventListener("click", exportBackupJson);
+        document.getElementById("inpPhotoFile").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const size = 160;
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext("2d");
+              const minDim = Math.min(img.width, img.height);
+              const sx = (img.width - minDim) / 2;
+              const sy = (img.height - minDim) / 2;
+              ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+              state.profile.photoDataUrl = canvas.toDataURL("image/jpeg", 0.8);
+              saveToStorage();
+              renderHeader();
+              showToast("Profile Photo Updated!");
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById("btnExportBackup").addEventListener("click", () => {
+          const payload = JSON.stringify({
+            app: "JobAttendanceTracker",
+            exportedAt: new Date().toISOString(),
+            profile: state.profile,
+            records: state.records
+          }, null, 2);
+
+          const blob = new Blob([payload], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `attendance_backup_${formatDateKey(today.getFullYear(), today.getMonth(), today.getDate())}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Backup Downloaded!");
+        });
 
         document.getElementById("inpImportBackup").addEventListener("change", (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = function (ev) {
+          reader.onload = (ev) => {
             try {
-              const data = JSON.parse(ev.target.result);
-              if (data.profile) state.profile = { ...state.profile, ...data.profile };
-              if (data.records) state.records = data.records;
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed.profile) state.profile = { ...state.profile, ...parsed.profile };
+              if (parsed.records) state.records = parsed.records;
               saveToStorage();
               renderHeader();
               populateSettingsForm();
               renderCalendar();
-              showToast("Backup Restored!");
+              showToast("Backup Restored Successfully!");
             } catch (err) {
-              showToast("Invalid Backup File");
+              showToast("Invalid Backup File!");
             }
           };
           reader.readAsText(file);
+          e.target.value = "";
         });
       }
 
       loadFromStorage();
       applyTheme();
-      renderHeader();
       bindEvents();
-      switchTab("calendar");
+      renderHeader();
+      renderCalendar();
+      if (window.lucide) lucide.createIcons();
     })();
   </script>
 </body>
